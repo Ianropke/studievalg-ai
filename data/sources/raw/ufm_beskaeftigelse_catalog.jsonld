@@ -42,16 +42,35 @@
   },
   "@graph": [
     {
+      "@id": "https://datavejviser-indtastning.digst.govcloud.dk/dataset/cc937caf-8cd2-4c7a-8180-58203c2da187/resource/293814ea-25cb-4457-8b80-3eb174e9bca6",
+      "@type": "dcat:Distribution",
+      "adms:status": {
+        "@id": "http://purl.org/adms/status/Completed"
+      },
+      "dcat:accessURL": {
+        "@id": "https://datavarehus.ufm.dk/rapporter/beskaeftigelse"
+      },
+      "dct:format": "HTML",
+      "dct:issued": {
+        "@type": "xsd:dateTime",
+        "@value": "2025-01-14T12:35:23.138036"
+      },
+      "dct:language": {
+        "@id": "http://publications.europa.eu/resource/authority/language/DAN"
+      },
+      "dct:modified": {
+        "@type": "xsd:dateTime",
+        "@value": "2025-01-14T12:35:23.125332"
+      },
+      "dct:title": "Websidevisning"
+    },
+    {
       "@id": "http://publications.europa.eu/resource/authority/language/DAN",
       "@type": "dct:LinguisticSystem"
     },
     {
       "@id": "http://publications.europa.eu/resource/authority/frequency/ANNUAL",
       "@type": "dct:Frequency"
-    },
-    {
-      "@id": "http://publications.europa.eu/resource/authority/access-right/PUBLIC",
-      "@type": "dct:RightsStatement"
     },
     {
       "@id": "https://datavejviser-indtastning.digst.govcloud.dk/dataset/cc937caf-8cd2-4c7a-8180-58203c2da187/resource/9c4fc428-ad4e-4102-b4f7-b5f80f4ef261",
@@ -77,27 +96,11 @@
       "dct:title": "Kommasepareret Fil"
     },
     {
-      "@id": "https://datavejviser-indtastning.digst.govcloud.dk/dataset/cc937caf-8cd2-4c7a-8180-58203c2da187/resource/d2590e30-fe4b-47e2-a604-f58dbcdaf68a",
-      "@type": "dcat:Distribution",
-      "adms:status": {
-        "@id": "http://purl.org/adms/status/Completed"
-      },
-      "dcat:accessURL": {
-        "@id": "https://datavarehus.ufm.dk/rapporter/beskaeftigelse"
-      },
-      "dct:format": "XLSX",
-      "dct:issued": {
-        "@type": "xsd:dateTime",
-        "@value": "2025-01-14T12:35:23.138041"
-      },
-      "dct:language": {
-        "@id": "http://publications.europa.eu/resource/authority/language/DAN"
-      },
-      "dct:modified": {
-        "@type": "xsd:dateTime",
-        "@value": "2025-01-14T12:35:23.125486"
-      },
-      "dct:title": "Excel-ark"
+      "@id": "https://datavarehus.ufm.dk/rapporter/beskaeftigelse",
+      "@type": [
+        "rdfs:Resource",
+        "foaf:Document"
+      ]
     },
     {
       "@id": "https://data.gov.dk/id/thing/contactpoint-a55f0bb0-edc1-49bf-a356-792903ad9287",
@@ -106,34 +109,6 @@
       "vcard:hasEmail": {
         "@id": "mailto:dvh@ufm.dk"
       }
-    },
-    {
-      "@id": "https://datavejviser-indtastning.digst.govcloud.dk/dataset/cc937caf-8cd2-4c7a-8180-58203c2da187/resource/293814ea-25cb-4457-8b80-3eb174e9bca6",
-      "@type": "dcat:Distribution",
-      "adms:status": {
-        "@id": "http://purl.org/adms/status/Completed"
-      },
-      "dcat:accessURL": {
-        "@id": "https://datavarehus.ufm.dk/rapporter/beskaeftigelse"
-      },
-      "dct:format": "HTML",
-      "dct:issued": {
-        "@type": "xsd:dateTime",
-        "@value": "2025-01-14T12:35:23.138036"
-      },
-      "dct:language": {
-        "@id": "http://publications.europa.eu/resource/authority/language/DAN"
-      },
-      "dct:modified": {
-        "@type": "xsd:dateTime",
-        "@value": "2025-01-14T12:35:23.125332"
-      },
-      "dct:title": "Websidevisning"
-    },
-    {
-      "@id": "https://datavejviser-indtastning.digst.govcloud.dk/organization/ab62513e-e93b-41ae-a656-be47b3d2a609",
-      "@type": "foaf:Agent",
-      "foaf:name": "Uddannelses- og Forskningsstyrelsen"
     },
     {
       "@id": "https://datavejviser-indtastning.digst.govcloud.dk/dataset/cc937caf-8cd2-4c7a-8180-58203c2da187",
@@ -146,18 +121,18 @@
           "@id": "https://datavejviser-indtastning.digst.govcloud.dk/dataset/cc937caf-8cd2-4c7a-8180-58203c2da187/resource/293814ea-25cb-4457-8b80-3eb174e9bca6"
         },
         {
-          "@id": "https://datavejviser-indtastning.digst.govcloud.dk/dataset/cc937caf-8cd2-4c7a-8180-58203c2da187/resource/9c4fc428-ad4e-4102-b4f7-b5f80f4ef261"
+          "@id": "https://datavejviser-indtastning.digst.govcloud.dk/dataset/cc937caf-8cd2-4c7a-8180-58203c2da187/resource/d2590e30-fe4b-47e2-a604-f58dbcdaf68a"
         },
         {
-          "@id": "https://datavejviser-indtastning.digst.govcloud.dk/dataset/cc937caf-8cd2-4c7a-8180-58203c2da187/resource/d2590e30-fe4b-47e2-a604-f58dbcdaf68a"
+          "@id": "https://datavejviser-indtastning.digst.govcloud.dk/dataset/cc937caf-8cd2-4c7a-8180-58203c2da187/resource/9c4fc428-ad4e-4102-b4f7-b5f80f4ef261"
         }
       ],
       "dcat:keyword": [
-        "dimittender",
+        "fuldførte",
         "Uddannelse, kultur og sport",
+        "dimittender",
         "Efter uddannelse",
-        "beskæftigelse",
-        "fuldførte"
+        "beskæftigelse"
       ],
       "dcat:landingPage": {
         "@id": "https://datavarehus.ufm.dk/rapporter/beskaeftigelse"
@@ -188,12 +163,12 @@
         "@id": "https://datavejviser-indtastning.digst.govcloud.dk/organization/ab62513e-e93b-41ae-a656-be47b3d2a609"
       },
       "dct:temporal": {
-        "@id": "_:N8f2070748d94420bb8521e268f9a4ea6"
+        "@id": "_:N2aa43b846bdc48208bda529eb0cee60b"
       },
       "dct:title": "Beskæftigelse"
     },
     {
-      "@id": "_:N8f2070748d94420bb8521e268f9a4ea6",
+      "@id": "_:N2aa43b846bdc48208bda529eb0cee60b",
       "@type": "dct:PeriodOfTime",
       "dcat:startDate": {
         "@type": "xsd:date",
@@ -201,11 +176,36 @@
       }
     },
     {
-      "@id": "https://datavarehus.ufm.dk/rapporter/beskaeftigelse",
-      "@type": [
-        "foaf:Document",
-        "rdfs:Resource"
-      ]
+      "@id": "http://publications.europa.eu/resource/authority/access-right/PUBLIC",
+      "@type": "dct:RightsStatement"
+    },
+    {
+      "@id": "https://datavejviser-indtastning.digst.govcloud.dk/organization/ab62513e-e93b-41ae-a656-be47b3d2a609",
+      "@type": "foaf:Agent",
+      "foaf:name": "Uddannelses- og Forskningsstyrelsen"
+    },
+    {
+      "@id": "https://datavejviser-indtastning.digst.govcloud.dk/dataset/cc937caf-8cd2-4c7a-8180-58203c2da187/resource/d2590e30-fe4b-47e2-a604-f58dbcdaf68a",
+      "@type": "dcat:Distribution",
+      "adms:status": {
+        "@id": "http://purl.org/adms/status/Completed"
+      },
+      "dcat:accessURL": {
+        "@id": "https://datavarehus.ufm.dk/rapporter/beskaeftigelse"
+      },
+      "dct:format": "XLSX",
+      "dct:issued": {
+        "@type": "xsd:dateTime",
+        "@value": "2025-01-14T12:35:23.138041"
+      },
+      "dct:language": {
+        "@id": "http://publications.europa.eu/resource/authority/language/DAN"
+      },
+      "dct:modified": {
+        "@type": "xsd:dateTime",
+        "@value": "2025-01-14T12:35:23.125486"
+      },
+      "dct:title": "Excel-ark"
     }
   ]
 }
