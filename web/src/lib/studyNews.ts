@@ -219,4 +219,120 @@ export const STUDY_NEWS: StudyNewsArticle[] = [
     ],
     questions: [],
   },
+  {
+    slug: "foerste-job-med-ai-2026",
+    title: "Første job efter studiet: Derfor fylder praktik og projekter mere",
+    seoTitle: "Første job og AI i 2026: Praktik og studiejob giver forspring",
+    description: "Nye tal fra OECD, Nationalbanken og PwC viser, at begynderstillinger ændrer sig hurtigst. Se tre tjekpunkter til dit studievalg.",
+    badge: "Nyuddannede og første job",
+    publishedAt: "2026-12-06",
+    intro: "Flere nye analyser fra både Danmark og udlandet peger på det samme mønster: AI skaber sjældent massefyringer, men kan bremse nyansættelser i rutineprægede begynderstillinger.",
+    source: {
+      publisher: "OECD",
+      title: "The Employment Impact of AI: Evidence from the 2026 OECD AI Surveys of Employers and Workers",
+      href: "https://www.oecd.org/en/publications/who-will-be-the-workers-most-affected-by-ai_14dc6f89-en.html",
+      date: "2026-12-01",
+      dateLabel: "1. december 2026",
+    },
+    additionalSources: [
+      {
+        publisher: "Danmarks Nationalbank",
+        title: "Kunstig intelligens og arbejdsmarkedet: Omstillingen er begyndt",
+        href: "https://www.nationalbanken.dk/da/viden-og-nyheder/publikationer-og-taler/analyse/2026/kunstig-intelligens-og-arbejdsmarkedet-omstillingen-er-begyndt",
+        date: "2026-09-16",
+        dateLabel: "16. september 2026",
+      },
+      {
+        publisher: "PwC",
+        title: "Global AI Jobs Barometer 2026",
+        href: "https://www.pwc.com/gx/en/services/ai/ai-jobs-barometer.html",
+        date: "2026-06-01",
+        dateLabel: "2026",
+      },
+    ],
+    sections: [
+      {
+        title: "Hvad viser de nye tal fra december 2026?",
+        paragraphs: [
+          "I OECD's undersøgelse af over 8.000 arbejdsgivere peger 47% af de virksomheder, der tilpasser bemandingen pga. AI, på medarbejdere tidligt i karrieren — mod kun 9% for erfarne. Virksomheder bruger oftere ansættelsesstop (38%) end afskedigelser (28%).",
+          "Billedet stemmer overens med Danmarks Nationalbanks registeranalyse fra september 2026: danske AI-virksomheder har lavere ansættelsesvækst blandt unge og højtuddannede, mens den samlede beskæftigelse holder.",
+        ],
+      },
+      {
+        title: "Hvad betyder det for dit studievalg?",
+        paragraphs: [
+          "Uddannelser med indbygget praktik, klinisk træning eller tæt samarbejde med arbejdsgivere giver dig konkret erfaring allerede før første job. På akademiske studier bliver studiejob, projektarbejde og evnen til at kvalitetssikre AI-output endnu vigtigere.",
+        ],
+        bullets: [
+          "Tjek hvor stor en andel af studietiden der er praktik eller virksomhedsprojekter.",
+          "Se på 'Vejen til første job' i de observerede Uddannelseszoom-tal på vores uddannelsessider.",
+          "Spørg nuværende studerende, hvordan de typisk finder studiejob på 2. eller 3. år.",
+        ],
+      },
+    ],
+    primaryCta: {
+      href: "/sammenlign",
+      label: "Sammenlign praktik og jobvej på uddannelser",
+      description: "Se månedsløn, dimittendledighed, frafald og praktikandel side om side.",
+    },
+    relatedLinks: [
+      { href: "/analyse", label: "AI-analyse og forskning", description: "Se alle nye danske og internationale 2026-rapporter." },
+    ],
+    questions: [],
+  },
+  {
+    slug: "loen-ledighed-og-frafald-uddannelseszoom",
+    title: "Sådan læser du løn, ledighed og frafald i Uddannelseszoom",
+    seoTitle: "Løn, ledighed og frafald: Brug Uddannelseszoom-tal rigtigt",
+    description: "Få styr på medianløn, kvartiler, dimittendledighed og 1.-års frafald fra UFM og Danmarks Statistik før du prioriterer din ansøgning.",
+    badge: "Registerdata forklaret",
+    publishedAt: "2026-12-06",
+    intro: "Hver aktiv uddannelsesside viser nu officielle registertal fra Uddannelseszoom (UFM og Danmarks Statistik), når udbuddet kan matches entydigt. Sådan tolker du tallene uden at misforstå dem.",
+    source: {
+      publisher: "Uddannelses- og Forskningsstyrelsen",
+      title: "Data fra Uddannelseszoom (juni 2026)",
+      href: "https://ufsn.dk/statistik/uddannelseszoom",
+      date: "2026-06-19",
+      dateLabel: "19. juni 2026",
+    },
+    additionalSources: [
+      {
+        publisher: "STAR",
+        title: "Rekrutteringssurvey efterår 2026",
+        href: "https://star.dk/om-styrelsen/nyt/nyheder-og-aktuelt-fra-styrelsen-for-arbejdsmarked-og-rekruttering/2026/10/rekrutteringssurvey-efteraar-2026",
+        date: "2026-10-01",
+        dateLabel: "Oktober 2026",
+      },
+    ],
+    sections: [
+      {
+        title: "Medianløn og spænd (25%–75% kvartiler)",
+        paragraphs: [
+          "Månedslønnen er medianløn før skat inkl. pension og tillæg for fuldtidsbeskæftigede nyuddannede (og efter 10 år, hvor tallet er opgjort). Intervallet 25%–75% viser, hvad den midterste halvdel af dimittenderne tjener.",
+          "Ved bacheloruddannelser på universiteter mangler nyuddannet-løn ofte for selve bacheloren, fordi langt de fleste læser videre på en kandidatuddannelse først.",
+        ],
+      },
+      {
+        title: "Dimittendledighed og 1.-års frafald",
+        paragraphs: [
+          "Ledighed for nyuddannede måles i 4.–7. kvartal efter fuldførelse og dækker de årgange, der var færdige i opgørelsesperioden — ikke nødvendigvis arbejdsmarkedet om fem år.",
+          "1.-års frafald viser, hvor stor en andel der stopper inden for det første studieår. Et højt frafald kan skyldes svære fagkrav, uventet studieform eller studievalg, hvor forventningerne ikke matchede hverdagen.",
+        ],
+        bullets: [
+          "Brug spændet mellem 25% og 75% løn — ikke kun ét tal — når du sammenligner fag.",
+          "Hvis frafaldet er over 20–25%, så tal med studievejledningen om, hvad der typisk er svært på 1. år.",
+          "Se altid tallene som historiske pejlemærker, aldrig som personlige garantier.",
+        ],
+      },
+    ],
+    primaryCta: {
+      href: "/",
+      label: "Søg i alle 957 aktive 2026-uddannelser",
+      description: "Åbn en uddannelse og se både KOT 2026-snit og observerede registertal.",
+    },
+    relatedLinks: [
+      { href: "/evidens", label: "Datagrundlag og metode", description: "Se forskellen på observerede registertal og AI-modelestimater." },
+    ],
+    questions: [],
+  },
 ];

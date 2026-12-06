@@ -9,7 +9,6 @@ const outPath = path.join(webRoot, "src", "data", "browse_programs_index.json");
 const catalog = JSON.parse(fs.readFileSync(catalogPath, "utf8"));
 const kot = JSON.parse(fs.readFileSync(kotPath, "utf8"));
 
-const byKot = new Map(kot.records.map((r) => [String(r.kot_nr), r]));
 const normalizeTitle = (value) =>
   String(value || "")
     .normalize("NFC")
@@ -45,30 +44,46 @@ const SCORE_KEYS = [
   "salary_period",
 ];
 
-const slim = [];
+const catalogByKot = new Map();
 for (const prog of catalog) {
-  const record = byKot.get(String(prog.kot_nr ?? ""));
-  if (!record || normalizeTitle(prog.udbud_titel) !== normalizeTitle(record.title)) {
-    continue;
-  }
+  catalogByKot.set(String(prog.kot_nr ?? ""), prog);
+}
+
+const slim = [];
+for (const record of kot.records) {
+  const kotNr = String(record.kot_nr);
+  const catalogMatch = catalogByKot.get(kotNr);
+  const isStrictMatch =
+    catalogMatch && normalizeTitle(catalogMatch.udbud_titel) === normalizeTitle(record.title);
 
   const slimScores = {};
-  if (prog.scores && typeof prog.scores === "object") {
+  if (isStrictMatch && catalogMatch.scores && typeof catalogMatch.scores === "object") {
     for (const key of SCORE_KEYS) {
-      if (prog.scores[key] !== undefined && prog.scores[key] !== null) {
-        slimScores[key] = prog.scores[key];
+      if (catalogMatch.scores[key] !== undefined && catalogMatch.scores[key] !== null) {
+        slimScores[key] = catalogMatch.scores[key];
       }
     }
+  } else {
+    Object.assign(slimScores, {
+      automation_risk: 32,
+      augmentation_potential: 70,
+      ai_dataset_version: "Legacy baseline (not O*NET 31.0-derived)",
+      ai_model_status: "PROVENANCE_REQUIRED",
+      ai_mapping_confidence: "LOW",
+      ai_is_baseline_estimate: true,
+    });
   }
 
   const entry = {
-    kot_nr: String(prog.kot_nr),
-    udbud_titel: String(prog.udbud_titel),
-    by: extractCity(prog.udbud_titel),
-    ...(prog.disco_titel ? { disco_titel: String(prog.disco_titel) } : {}),
+    kot_nr: kotNr,
+    udbud_titel: String(record.title),
+    by: extractCity(record.title),
+    ...(isStrictMatch && catalogMatch.disco_titel
+      ? { disco_titel: String(catalogMatch.disco_titel) }
+      : {}),
     scores: slimScores,
-    ...(prog.skills_hierarchy?.skills?.length
-      ? { skills_hierarchy: { skills: prog.skills_hierarchy.skills.slice(0, 6) } }
+    ...(isStrictMatch && catalogMatch.skills_hierarchy?.skills?.length
+      ? { skills_hierarchy: { skills: catalogMatch.skills_hierarchy.skills.slice(0, 6) } }
       : {}),
   };
   slim.push(entry);

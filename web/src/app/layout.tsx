@@ -89,12 +89,35 @@ export default function RootLayout({
     }
   };
 
+  const websiteJsonLd = {
+    "@context": "https://schema.org",
+    "@type": "WebSite",
+    "name": "Uddannelsesindsigt",
+    "url": "https://uddannelsesindsigt.com",
+    "inLanguage": "da-DK",
+    "potentialAction": {
+      "@type": "SearchAction",
+      "target": "https://uddannelsesindsigt.com/#valg?q={search_term_string}",
+      "query-input": "required name=search_term_string"
+    }
+  };
+
   return (
     <html lang="da" className={`${spaceGrotesk.variable} ${ibmPlexSans.variable} ${ibmPlexMono.variable}`}>
       <head>
+        <link
+          rel="alternate"
+          type="text/markdown"
+          href="https://uddannelsesindsigt.com/llms.txt"
+          title="Uddannelsesindsigt LLM-kontekst"
+        />
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+        />
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(websiteJsonLd) }}
         />
       </head>
       <body className="bg-[#F7F8FA] text-[#12172B] antialiased font-sans">

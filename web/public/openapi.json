@@ -1,0 +1,174 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Uddannelsesindsigt Public Read-Only API",
+    "version": "1.0.0",
+    "description": "Read-only public API exposing observed Danish KOT 2026 admission thresholds, 2019–2026 KOT history, observed UFM/DST Uddannelseszoom (June 2026) graduate metrics, and explicitly labelled O*NET 31.0 v2026.7 AI task indicators.",
+    "license": {
+      "name": "CC BY 4.0 (source public statistics)",
+      "url": "https://creativecommons.org/licenses/by/4.0/"
+    }
+  },
+  "servers": [
+    {
+      "url": "https://uddannelsesindsigt.com",
+      "description": "Production server"
+    }
+  ],
+  "paths": {
+    "/api/v1/programs": {
+      "get": {
+        "operationId": "listActivePrograms2026",
+        "summary": "Search and filter all 957 active KOT 2026 Danish higher-education programmes",
+        "parameters": [
+          {
+            "name": "q",
+            "in": "query",
+            "required": false,
+            "schema": { "type": "string" },
+            "description": "Case-insensitive filter matching title, institution, city or KOT number."
+          },
+          {
+            "name": "kot",
+            "in": "query",
+            "required": false,
+            "schema": { "type": "string", "pattern": "^\\d{5}$" },
+            "description": "Exact 5-digit KOT number filter."
+          },
+          {
+            "name": "maxGpa",
+            "in": "query",
+            "required": false,
+            "schema": { "type": "number", "minimum": 0, "maximum": 13 },
+            "description": "Maximum numeric Kvote 1 2026 threshold (programmes without a numeric cutoff are included)."
+          },
+          {
+            "name": "university",
+            "in": "query",
+            "required": false,
+            "schema": { "type": "string" },
+            "description": "Case-insensitive filter matching institution name."
+          },
+          {
+            "name": "city",
+            "in": "query",
+            "required": false,
+            "schema": { "type": "string" },
+            "description": "Case-insensitive filter matching city."
+          },
+          {
+            "name": "aiOnly",
+            "in": "query",
+            "required": false,
+            "schema": { "type": "string", "enum": ["1", "true", "0", "false"] },
+            "description": "When '1' or 'true', returns only programmes with a documented/regulated O*NET 31.0 mapping."
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": { "type": "integer", "minimum": 1, "maximum": 100, "default": 25 }
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "required": false,
+            "schema": { "type": "integer", "minimum": 0, "default": 0 }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Paginated list of active 2026 programmes with observed metrics and optional AI indicators.",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ProgramListResponse" }
+              }
+            }
+          },
+          "400": {
+            "description": "RFC 9457 Problem Details for invalid query parameters.",
+            "content": {
+              "application/problem+json": {
+                "schema": { "$ref": "#/components/schemas/ProblemDetails" }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/programs/{kot}": {
+      "get": {
+        "operationId": "getProgramByKot2026",
+        "summary": "Get full observed admissions history, Uddannelseszoom 2026 outcomes, and AI indicator for one KOT 2026 programme",
+        "parameters": [
+          {
+            "name": "kot",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "string", "pattern": "^\\d{5}$" },
+            "description": "5-digit KOT OptOmrNr (for example 10110)."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Detailed programme profile.",
+            "content": {
+              "application/json": {
+                "schema": { "type": "object" }
+              }
+            }
+          },
+          "400": {
+            "description": "RFC 9457 Problem Details for invalid KOT identifier.",
+            "content": {
+              "application/problem+json": {
+                "schema": { "$ref": "#/components/schemas/ProblemDetails" }
+              }
+            }
+          },
+          "404": {
+            "description": "RFC 9457 Problem Details when KOT number is not active in KOT 2026.",
+            "content": {
+              "application/problem+json": {
+                "schema": { "$ref": "#/components/schemas/ProblemDetails" }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "ProgramListResponse": {
+        "type": "object",
+        "required": ["api_version", "dataset_version", "admissions_year", "total_active_programmes", "total_matched", "limit", "offset", "items"],
+        "properties": {
+          "api_version": { "type": "string" },
+          "dataset_version": { "type": "string" },
+          "admissions_year": { "type": "integer" },
+          "total_active_programmes": { "type": "integer" },
+          "total_matched": { "type": "integer" },
+          "limit": { "type": "integer" },
+          "offset": { "type": "integer" },
+          "items": {
+            "type": "array",
+            "items": { "type": "object" }
+          }
+        }
+      },
+      "ProblemDetails": {
+        "type": "object",
+        "required": ["type", "title", "status", "detail", "code"],
+        "properties": {
+          "type": { "type": "string", "format": "uri" },
+          "title": { "type": "string" },
+          "status": { "type": "integer" },
+          "detail": { "type": "string" },
+          "code": { "type": "string" },
+          "instance": { "type": "string" }
+        }
+      }
+    }
+  }
+}

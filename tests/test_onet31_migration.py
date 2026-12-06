@@ -39,8 +39,8 @@ class Onet31MigrationTests(unittest.TestCase):
 
     def test_partial_activation_never_labels_unmapped_rows_as_onet31(self):
         versions = Counter(programme["scores"]["ai_dataset_version"] for programme in self.catalogue)
-        self.assertEqual(versions["O*NET 31.0"], 569)
-        self.assertEqual(versions["Legacy baseline (not O*NET 31.0-derived)"], 844)
+        self.assertEqual(versions["O*NET 31.0"], 715)
+        self.assertEqual(versions["Legacy baseline (not O*NET 31.0-derived)"], 698)
         for programme in self.catalogue:
             is_default = str(programme.get("disco08", "")).upper() == "DEFAULT"
             is_onet31 = programme["scores"]["ai_dataset_version"] == "O*NET 31.0"
@@ -64,9 +64,9 @@ class Onet31MigrationTests(unittest.TestCase):
                 self.assertNotEqual(evidence.get("source"), "UFM REST API & Kraka-Deloitte (2026)")
 
     def test_report_discloses_coverage_and_drift(self):
-        self.assertEqual(self.report["model_version"], "2026.6")
-        self.assertEqual(self.report["migrated_programme_count"], 569)
-        self.assertEqual(self.report["unmapped_legacy_baseline_count"], 844)
+        self.assertEqual(self.report["model_version"], "2026.7")
+        self.assertEqual(self.report["migrated_programme_count"], 715)
+        self.assertEqual(self.report["unmapped_legacy_baseline_count"], 698)
         self.assertLessEqual(self.report["score_drift"]["max_absolute_ai_resilience_delta"], 20)
         self.assertEqual(
             self.report["activation_decision"]["status"],

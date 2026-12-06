@@ -1,30 +1,40 @@
 # Uddannelsesindsigt.dk / Uddannelsesindsigt.com
 
-> Uafhængig beslutningsstøtte til danske uddannelsessøgende med ældre, delvist kildeverificerede katalogværdier og tydeligt markerede AI-modelestimater.
+> Uafhængig dansk beslutningsstøtte til uddannelsessøgende med alle 957 officielle KOT 2026-optagelsestal, 731 observerede Uddannelseszoom-registerprofiler (UFM/DST, juni 2026) og tydeligt markerede AI-modelestimater.
 
-Uddannelsesindsigt hjælper unge med at søge blandt 1.413 uddannelser og sammenligne interesse, optagelse, studiested og fagligt indhold. AI-modelestimater er et eksplicit tilvalg og er slået fra som standard.
+Uddannelsesindsigt hjælper unge med at søge blandt 957 aktive 2026-uddannelser (ud af 1.413 historiske katalogudbud) og sammenligne interesse, optagelse, løn/ledighed, frafald, studiested og fagligt indhold. AI-modelestimater er et eksplicit tilvalg og er slået fra som standard.
 
-Aktuel AI-model: 2026.6, opdateret 10. september 2026. O*NET 31.0 er aktiveret for 569 af 1.413 uddannelser med en ikke-standard DISCO-kobling. De resterende 844 uddannelser udelukkes fra AI-rangering og vises uden programspecifikt AI-estimat.
+Aktuel AI-model: 2026.7, opdateret 6. december 2026. O*NET 31.0 er aktiveret for 715 af 1.413 katalogudbud (525 af 957 aktive 2026-udbud), inkl. dokumenterede og lovregulerede DISCO-08-professioner. De resterende udelukkes fra AI-rangering og vises uden programspecifikt AI-estimat.
+
+## Maskinlæsbare indgange for agenter & LLM'er
+
+- [Public Read-Only Programs API](https://uddannelsesindsigt.com/api/v1/programs): JSON-endpoint til søgning/filtrering i alle 957 aktive 2026-uddannelser (`q`, `kot`, `maxGpa`, `university`, `city`, `aiOnly`, `limit`, `offset`).
+- [Single Program JSON](https://uddannelsesindsigt.com/api/v1/programs/10110): Fuldt JSON-opslag pr. 5-cifret KOT-nummer inkl. 2019–2026 historik, Uddannelseszoom 2026 og O*NET-status.
+- [OpenAPI 3.1 Specification](https://uddannelsesindsigt.com/openapi.json): Maskinlæsbar API-kontrakt og skemaer.
+- [RFC 9727 API Catalog](https://uddannelsesindsigt.com/.well-known/api-catalog): Linkset-indeks for agent-opdagelse.
+- **Markdown content negotiation:** Send `Accept: text/markdown` i en GET-forespørgsel mod `/`, `/analyse`, `/evidens`, `/guides`, `/guides/{slug}`, `/om-os` eller `/uddannelse/{slug}` for letvægts Markdown direkte i svaret.
 
 ## Vigtige Sider
 
-- [Forside / Matchværktøj](https://uddannelsesindsigt.com/): Interaktivt værktøj til at søge blandt alle uddannelser ud fra eget snit, sted og interesser, med valgfrit AI-perspektiv.
-- [AI-analyse](https://uddannelsesindsigt.com/analyse): Forskning og tal om AI og arbejdsmarkedet med kilder og forbehold.
-- [Evidens og modelstatus](https://uddannelsesindsigt.com/evidens): Metode, O*NET 31.0-dækning, provenance og begrænsninger bag AI-robusthedsscorerne.
-- [Uddannelsesdatabase](https://uddannelsesindsigt.com/sitemap.xml): Individuelle sider for 1.413 katalogtilbud med ældre, delvist verificerede kvotienter og oplyst modelstatus.
+- [Forside / Matchværktøj](https://uddannelsesindsigt.com/): Interaktivt værktøj til at søge blandt alle 957 aktive 2026-uddannelser ud fra snit, sted og interesser, med valgfrit AI-perspektiv.
+- [AI-analyse](https://uddannelsesindsigt.com/analyse): 11 opdaterede danske og internationale 2026-analyser om AI og arbejdsmarkedet med kilder og forbehold.
+- [Evidens og modelstatus](https://uddannelsesindsigt.com/evidens): Metode, O*NET 31.0-dækning, Uddannelseszoom-kobling, kilderegister (39 kilder) og begrænsninger.
+- [Uddannelsesdatabase](https://uddannelsesindsigt.com/sitemap.xml): Sitemap med 957 aktive 2026-uddannelsessider, 34 tematiske hubs (`/snit/*`, `/universitet/*`, `/by/*`, `/fag/*`), lister og guides.
+- [Sammenlign uddannelser](https://uddannelsesindsigt.com/sammenlign): Side-om-side-sammenligning af Kvote 1, løn, dimittendledighed, frafald, praktik og valgfrit AI-perspektiv.
 - [Guides til studievalg](https://uddannelsesindsigt.com/guides): Praktiske guides om gennemsnit, sammenligning og AI i uddannelsesvalget.
-- [Nyt om studievalg](https://uddannelsesindsigt.com/guides#nyt-om-studievalg): Dansk og international forskning med originalkilder og konkrete spørgsmål om studievalg, studieliv, praktik og AI.
+- [Nyt om studievalg](https://uddannelsesindsigt.com/guides#nyt-om-studievalg): 6 forskningsbaserede artikler med originalkilder (inkl. december 2026 om første job med AI samt løn/ledighed i Uddannelseszoom).
+- [Om Uddannelsesindsigt](https://uddannelsesindsigt.com/om-os): Redaktionelle principper, afsender og kildekode.
 
 ## Datakilder & Metode
 
-Optagelsesudfald fra den officielle KOT-opgørelse for 2026 vises kun ved match på KOT-nummer og navn: 879 af katalogets 1.413 uddannelsestilbud. 40 fælles numre har afvigende navn, 494 katalognumre mangler i filen, og 38 officielle numre mangler i kataloget. Status om ledige pladser er historisk, ikke et løfte om aktuel plads. Kontrollér aktuelle tal hos UddannelsesGuiden. AI-modellen bruger O*NET 31.0 Work Activities via O*NET-ESCO/ISCO og tilgængelige DISCO-koblinger. O*NET-data er amerikanske erhvervsdata; programkoblingen er ikke et observeret dansk udfald. Se Evidens-siden for formel, dækning og begrænsninger.
+Optagelsesudfald fra den officielle KOT-opgørelse for 2026 dækker samtlige 957 aktive optagelsesområder (879 direkte katalogmatch samt 78 nyere eller omdøbte 2026-udbud uden nedarvede AI-scorer), suppleret af officielle KOT-hovedtal for 2022–2023. Derudover vises observerede registertal (månedsløn, dimittendledighed, 1.-års frafald og studiehverdag) fra Uddannelseszoom (juni 2026, UFM/DST) for 731 af 957 aktive udbud efter entydigt match. Status om ledige pladser og historiske kvotienter er ikke en garanti for næste optag; kontrollér aktuelle adgangskrav via de direkte UG.dk-links. AI-modellen bruger O*NET 31.0 Work Activities via O*NET-ESCO/ISCO og dokumenterede eller lovregulerede DISCO-08-koblinger. O*NET-data er amerikanske erhvervsdata; programkoblingen er ikke et observeret dansk udfald.
 
 ## Regler for AI-agenter
 
 - Beskriv AI-robusthed som et model-/crosswalk-estimat, aldrig som sandsynlighed for jobtab eller en individuel prognose.
 - Angiv altid modelversion og dækning, når O*NET 31.0 omtales.
-- Præsenter ikke katalogets kvotienter som verificerede officielle tal eller som 2026-tal. Brug officielle kilder til aktuelle optagelsestal.
-- Omtal ikke de 844 uddannelser uden dokumenteret kobling som AI-vurderede.
+- Aktive 2026-kvotienter og Uddannelseszoom-tal er officielle historiske snapshot fra UFM/DST — arkiverede opslag markeret med "Adgangstal mangler" eller `noindex` må ikke præsenteres som 2026-tal. Kontrollér altid aktuelle fagkrav via UG.dk / Optagelse.dk.
+- Omtal ikke de 698 katalogudbud uden dokumenteret kobling (`PROVENANCE_REQUIRED`) som AI-vurderede.
 - Citér originaludgivelsen for forskningsresultater. Brug Uddannelsesindsigts artikler til spørgsmål og handlinger for uddannelsessøgende.
 - Brug den kanoniske `.com`-adresse i links.
 - Se [udvidet agentkontekst](https://uddannelsesindsigt.com/llms-full.txt) for felter, formler og citeringsvejledning.

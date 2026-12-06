@@ -15,6 +15,7 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import re
 from pathlib import Path
 from typing import Iterable
 
@@ -37,7 +38,7 @@ CATALOGUES = (
 
 ONET_VERSION = "31.0"
 ONET_RELEASE = "August 2026"
-MODEL_VERSION = "2026.6"
+MODEL_VERSION = "2026.7"
 ONET_DATABASE_URL = "https://www.onetcenter.org/database.html"
 ONET_DOWNLOAD_URL = "https://www.onetcenter.org/dl_files/database/db_31_0_excel.zip"
 ESCO_CROSSWALK_URL = "https://www.onetcenter.org/crosswalks/esco/ESCO_to_ONET-SOC.xlsx"
@@ -109,9 +110,17 @@ LEGACY_BASELINE_BY_DISCO = {
     "DEFAULT": (32.0, 70.0),
     "212": (30.0, 87.0),
     "214": (22.0, 82.0),
+    "216100": (32.0, 70.0),
     "216600": (38.0, 85.0),
     "221100": (12.0, 75.0),
     "222": (8.0, 50.0),
+    "222200": (32.0, 70.0),
+    "225000": (32.0, 70.0),
+    "226100": (32.0, 70.0),
+    "226200": (32.0, 70.0),
+    "226400": (32.0, 70.0),
+    "226500": (32.0, 70.0),
+    "226900": (32.0, 70.0),
     "232000": (12.0, 60.0),
     "241100": (55.0, 80.0),
     "241200": (40.0, 86.0),
@@ -120,7 +129,50 @@ LEGACY_BASELINE_BY_DISCO = {
     "263100": (45.0, 85.0),
     "263300": (42.0, 78.0),
     "263400": (10.0, 65.0),
+    "263500": (32.0, 70.0),
+    "264200": (32.0, 70.0),
+    "311200": (32.0, 70.0),
+    "315100": (32.0, 70.0),
+    "315200": (32.0, 70.0),
+    "321100": (32.0, 70.0),
+    "321200": (32.0, 70.0),
+    "325100": (32.0, 70.0),
 }
+
+# Audited single-profession and legally authorized Danish education rules (v2026.7)
+# Applied strictly to DEFAULT rows and never to broad generalist humanities/social-science degrees.
+REGULATED_PROFESSION_DISCO_RULES: tuple[tuple[str, str], ...] = (
+    ("226400", r"fysioterapeut"),
+    ("226900", r"ergoterapeut"),
+    ("321200", r"bioanalytiker"),
+    ("321100", r"radiograf"),
+    ("222200", r"jordemoder"),
+    ("226100", r"odontologi|tandlæge"),
+    ("325100", r"tandplejer|tandpleje"),
+    ("226200", r"farmaci|farmaceut"),
+    ("225000", r"veterinærmedicin|dyrlæge"),
+    ("263500", r"socialrådgiver"),
+    ("311200", r"bygningskonstruktør"),
+    ("315100", r"maskinmester"),
+    ("315200", r"skibsfører|skibsofficer"),
+    ("216100", r"\barkitekt\b"),
+    ("226500", r"ernæring og sundhed|klinisk diætetik"),
+    ("264200", r"^(?:professionsbachelor,\s*)?journalist\b|^journalistik\b"),
+)
+
+AUDITED_REGULATED_DISCO_CODES = frozenset(code for code, _ in REGULATED_PROFESSION_DISCO_RULES)
+
+
+def resolve_audited_disco(programme: dict) -> tuple[str, bool]:
+    existing = str(programme.get("disco08", "")).strip()
+    if existing and existing.upper() != "DEFAULT":
+        used_rule = existing in AUDITED_REGULATED_DISCO_CODES
+        return existing, used_rule
+    title_lower = str(programme.get("udbud_titel", "")).lower()
+    for disco_code, pattern in REGULATED_PROFESSION_DISCO_RULES:
+        if re.search(pattern, title_lower):
+            return disco_code, True
+    return existing or "DEFAULT", False
 
 
 def sha256(path: Path) -> str:
@@ -326,13 +378,14 @@ def _remove_legacy_ai_claims(programme: dict) -> None:
 
 
 def migrate_catalogue(catalogue: list[dict], score_lookup: dict[str, dict]) -> tuple[list[dict], list[dict]]:
-    mapped_count = sum(str(programme.get("disco08", "")).upper() != "DEFAULT" for programme in catalogue)
+    resolved = [(programme, *resolve_audited_disco(programme)) for programme in catalogue]
+    mapped_count = sum(code.upper() != "DEFAULT" for _, code, _ in resolved)
     total_count = len(catalogue)
     changes: list[dict] = []
 
-    for programme in catalogue:
+    for programme, code, is_regulated_rule in resolved:
         _remove_legacy_ai_claims(programme)
-        code = str(programme.get("disco08", "")).strip()
+        programme["disco08"] = code
         scores = programme.setdefault("scores", {})
         if code not in LEGACY_BASELINE_BY_DISCO:
             raise ValueError(f"DISCO code {code!r} has no frozen pre-migration baseline")
@@ -353,14 +406,24 @@ def migrate_catalogue(catalogue: list[dict], score_lookup: dict[str, dict]) -> t
             scores["ai_mapping_confidence"] = "LOW"
             scores["ai_is_baseline_estimate"] = False
             provenance.update(_mapped_provenance(row, mapped_count, total_count))
-            programme["mapping_provenance"] = {
-                "status": "HEURISTIC_MODEL",
-                "method": "Legacy deterministic programme-title category rules",
-                "source": "etl/skills_graph_builder.py",
-                "period": "Before September 2026",
-                "confidence": "LOW",
-                "note": "Not an official programme-to-occupation crosswalk; retained transparently pending verified Danish mapping.",
-            }
+            if is_regulated_rule:
+                programme["mapping_provenance"] = {
+                    "status": "AUDITED_REGULATED_PROFESSION_RULE",
+                    "method": "Audited regulated/protected Danish profession DISCO-08 mapping (v2026.7)",
+                    "source": "etl/migrate_onet31.py",
+                    "period": "2026-12-06",
+                    "confidence": "MEDIUM",
+                    "note": "Single-profession or legally authorized Danish education mapped to its statutory DISCO-08/ISCO-08 occupation group; O*NET 31.0 scores remain US task-based model indicators.",
+                }
+            else:
+                programme["mapping_provenance"] = {
+                    "status": "HEURISTIC_MODEL",
+                    "method": "Legacy deterministic programme-title category rules",
+                    "source": "etl/skills_graph_builder.py",
+                    "period": "Before September 2026",
+                    "confidence": "LOW",
+                    "note": "Not an official programme-to-occupation crosswalk; retained transparently pending verified Danish mapping.",
+                }
         else:
             new_risk = old_risk
             new_aug = old_aug
@@ -441,7 +504,7 @@ def build_report(changes: list[dict], score_frame: pd.DataFrame, hashes: dict[st
     largest = sorted(migrated, key=lambda item: abs(item["ai_resilience_delta"]), reverse=True)[:50]
     return {
         "schema_version": "1.0",
-        "generated_at": "2026-09-10",
+        "generated_at": "2026-12-06",
         "model_version": MODEL_VERSION,
         "source_dataset": "O*NET 31.0",
         "source_release": ONET_RELEASE,
@@ -480,9 +543,9 @@ def main() -> None:
     hashes = validate_raw_sources()
     catalog_data = json.loads(CATALOGUES[1].read_text(encoding="utf-8"))
     disco_codes = {
-        str(programme.get("disco08", ""))
+        resolve_audited_disco(programme)[0]
         for programme in catalog_data
-        if str(programme.get("disco08", "")).upper() != "DEFAULT"
+        if resolve_audited_disco(programme)[0].upper() != "DEFAULT"
     }
     score_frame = aggregate_disco_scores(disco_codes)
     score_lookup = {str(row["disco08_code"]): row for row in score_frame.to_dict("records")}

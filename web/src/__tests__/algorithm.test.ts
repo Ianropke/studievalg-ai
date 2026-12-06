@@ -222,12 +222,12 @@ export function runUnitTests() {
   assert.ok(explicitResilienceProg.ai_resilience === 84, `Test 21 Fejl: 75/25-formlen bør give 84, fik ${explicitResilienceProg.ai_resilience}`);
   console.log("  ✅ TEST-21: Frontendkontrakt for 75/25 AI-resiliens godkendt");
 
-  // Test 23: Den publicerede katalogdækning er den dokumenterede 569/1.413.
+  // Test 23: Den publicerede katalogdækning er den dokumenterede 715/1.413.
   const catalogue = initialProgramsCatalog as Array<{ udbud_titel: string; scores?: Parameters<typeof getEnrichedScores>[1] }>;
   const mappedCount = catalogue.filter((program) => getEnrichedScores(program.udbud_titel, program.scores).ranking_eligible.ai).length;
   assert.equal(catalogue.length, 1413);
-  assert.equal(mappedCount, 569);
-  console.log("  ✅ TEST-23: AI-dækning verificeret til 569 af 1.413 programmer");
+  assert.equal(mappedCount, 715);
+  console.log("  ✅ TEST-23: AI-dækning verificeret til 715 af 1.413 programmer");
 
   // Test 24: Fravær af AI-parameter betyder, at AI ikke er tilvalgt.
   const defaultShare = parseMatchShareParams("?gpa=8.0&q=medicin");

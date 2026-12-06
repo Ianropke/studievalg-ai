@@ -120,7 +120,7 @@ def build_report(catalogue: list[dict]) -> dict:
 
     return {
         "schema_version": "1.0",
-        "model_version": "2026.6",
+        "model_version": "2026.7",
         "canonical_formula": "0.75 * (1 - automation_risk) + 0.25 * augmentation_potential",
         "cohort": {
             "programme_count": len(catalogue),

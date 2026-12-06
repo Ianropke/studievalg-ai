@@ -181,10 +181,10 @@ test.describe('AI-Studievalgsplatform Dashboard E2E Tests', () => {
 
     const initialIds = await firstThreeIds();
     await expect(page.getByTestId('include-ai-models')).not.toBeChecked();
-    await expect(page.getByTestId('ai-toggle-status')).toContainText('alle 879 uddannelser');
+    await expect(page.getByTestId('ai-toggle-status')).toContainText('alle 957 uddannelser');
     await expect(page.getByTestId('ai-model-indicator')).toHaveCount(0);
     await page.getByTestId('include-ai-models').check();
-    await expect(page.getByTestId('ai-toggle-status')).toContainText('410 af 879 uddannelser dækket');
+    await expect(page.getByTestId('ai-toggle-status')).toContainText('525 af 957 uddannelser dækket');
     await expect.poll(firstThreeIds).not.toEqual(initialIds);
     await expect(page.locator('[data-testid="program-card"]').first().getByTestId('ai-model-indicator')).toBeVisible();
   });
@@ -212,7 +212,7 @@ test.describe('AI-Studievalgsplatform Dashboard E2E Tests', () => {
     await expect(toggle).toBeFocused();
     await page.keyboard.press('Space');
     await expect(toggle).toBeChecked();
-    await expect(page.getByTestId('ai-toggle-status')).toContainText('410 af 879 uddannelser dækket');
+    await expect(page.getByTestId('ai-toggle-status')).toContainText('525 af 957 uddannelser dækket');
   });
 
   test('E2E-05: Søgning opdaterer resultater uden manuel genindlæsning', async ({ page }) => {
@@ -263,7 +263,7 @@ test.describe('AI-Studievalgsplatform Dashboard E2E Tests', () => {
 
     for (const host of legacyHosts) {
       const response = await request.get(
-        'http://127.0.0.1:3000/guides/ai-og-uddannelsesvalg?fra=test',
+        '/guides/ai-og-uddannelsesvalg?fra=test',
         {
           headers: { Host: host },
           maxRedirects: 0,
@@ -285,7 +285,7 @@ test.describe('AI-Studievalgsplatform Dashboard E2E Tests', () => {
     await expect(page.getByText('Begrænsning:', { exact: false }).first()).toBeVisible();
     await expect(page.getByText('Nye forskningskort ovenfor indgår ikke skjult i rangeringen.')).toBeVisible();
     const researchSection = page.locator('section[aria-labelledby="latest-research-heading"]');
-    await expect(researchSection.getByRole('link', { name: /Danmarks Statistik/ })).toHaveAttribute('href', /^https:\/\//);
+    await expect(researchSection.getByRole('link', { name: /Danmarks Statistik/ }).first()).toHaveAttribute('href', /^https:\/\//);
   });
 
   test('E2E-11: AI Insights er læsbar på en smal mobilskærm', async ({ page }) => {
@@ -294,7 +294,7 @@ test.describe('AI-Studievalgsplatform Dashboard E2E Tests', () => {
 
     await expect(page.getByRole('heading', { name: 'AI-analyse til dit uddannelsesvalg' })).toBeVisible();
     await expect(page.getByRole('link', { name: 'Find uddannelser →' })).toBeVisible();
-    await expect(page.getByRole('heading', { name: 'Hvad viser undersøgelser af AI på arbejdspladsen?' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Hvad viser internationale undersøgelser af AI på arbejdspladsen?' })).toBeVisible();
 
     const hasHorizontalOverflow = await page.evaluate(
       () => document.documentElement.scrollWidth > document.documentElement.clientWidth,

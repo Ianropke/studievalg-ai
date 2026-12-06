@@ -3,37 +3,49 @@
 Canonical URL: https://uddannelsesindsigt.com/
 Language: Danish
 Audience: Young people comparing Danish higher-education programmes
-Programme count: 1,413
-Admissions values: official KOT 2026 results are displayed for 879 of 1,413 catalogue entries after exact ID and normalized-name matching. Forty shared IDs have conflicting names; 494 catalogue IDs are absent from the workbook, and 38 official IDs are absent from the catalogue. Vacancy statuses refer to the 2026 admission snapshot, not current availability. Verify current requirements with official sources.
-AI model version: 2026.6
-AI model updated: 2026-09-10
+Active 2026 programmes: 957
+Archive catalogue count: 1,413
+Observed Uddannelseszoom 2026 matched programmes: 731 / 957
+Admissions values: all 957 official KOT 2026 programmes are active (879 exact catalogue matches plus 78 newer/renamed 2026 programmes without inherited AI scores), supplemented by official KOT 2022–2023 thresholds and 731/957 deterministic Uddannelseszoom (June 2026) observed register outcomes. Vacancy statuses refer to the 2026 admission snapshot, not current availability. Archived legacy records without a verified 2026 match are marked noindex and excluded from active discovery and sitemap.
+AI model version: 2026.7
+AI model updated: 2026-12-06
+
+## Machine-readable endpoints & content negotiation
+
+- `GET https://uddannelsesindsigt.com/api/v1/programs` — Public read-only JSON search/filter API across all 957 active 2026 programmes (supports `q`, `kot`, `maxGpa`, `university`, `city`, `aiOnly`, `limit`, `offset`; returns RFC 9457 `application/problem+json` on invalid input).
+- `GET https://uddannelsesindsigt.com/api/v1/programs/{kot}` — Full programme profile JSON for a 5-digit KOT number (observed 2026 admissions, 2019–2026 history, observed Uddannelseszoom 2026 metrics, optional O*NET 31.0 indicator).
+- `https://uddannelsesindsigt.com/openapi.json` — OpenAPI 3.1 specification.
+- `https://uddannelsesindsigt.com/.well-known/api-catalog` — RFC 9727 `application/linkset+json` catalog.
+- **Markdown negotiation (`Accept: text/markdown`)**: Supported on `/`, `/analyse`, `/evidens`, `/guides`, `/guides/{slug}`, `/om-os`, and `/uddannelse/{slug}` with `Vary: Accept`.
 
 ## What the service does
 
 Uddannelsesindsigt is independent decision support. It lets users search and
-compare all Danish higher-education programmes by admission threshold, place
-and educational content. AI robustness is an explicit opt-in perspective and
-is disabled by default. The service does not make admission or career guarantees
-and does not replace official guidance.
+compare all 957 active Danish higher-education programmes by admission threshold,
+place, observed UFM/DST graduate outcomes (pay, unemployment, dropout, internship),
+and educational content. AI robustness is an explicit opt-in perspective and is
+disabled by default. The service does not make admission or career guarantees and
+does not replace official guidance.
 
 ## Nyt om studievalg
 
 Artiklerne forklarer, hvordan danske og internationale undersøgelser kan bruges ved konkret studievalg. Brug den originale undersøgelse ved citering af et forskningsresultat, og angiv dens population og periode.
 
+- [Første job efter studiet: Derfor fylder praktik og projekter mere](https://uddannelsesindsigt.com/guides/foerste-job-med-ai-2026) bygger på OECD AI Surveys of Employers and Workers (1. december 2026), Danmarks Nationalbank (16. september 2026) og PwC Global AI Jobs Barometer 2026.
+- [Sådan læser du løn, ledighed og frafald i Uddannelseszoom](https://uddannelsesindsigt.com/guides/loen-ledighed-og-frafald-uddannelseszoom) bygger på Uddannelses- og Forskningsstyrelsens Uddannelseszoom-datasæt (19. juni 2026) og STAR Rekrutteringssurvey efterår 2026.
 - [I tvivl om uddannelse](https://uddannelsesindsigt.com/guides/i-tvivl-om-uddannelse) bygger på OECD’s PISA-rapport om unges karrierevalg (20. maj 2025). Den giver en øvelse med to samtaler om studiehverdag og arbejdsliv.
-- [AI og det danske arbejdsmarked](https://uddannelsesindsigt.com/guides/ai-og-det-danske-arbejdsmarked) bygger på Danmarks Nationalbanks analyse (16. september 2026). Den beskriver dansk beskæftigelse samlet og indeholder ingen uddannelsesspecifik jobprognose. Artiklen bruger også en HEPI-undersøgelse blandt 1.054 britiske fuldtidsstuderende som inspiration til spørgsmål om AI i undervisningen.
-- [Første år på læreruddannelsen](https://uddannelsesindsigt.com/guides/foerste-aar-paa-laereruddannelsen) bygger på EVA's rapport (9. juni 2026) om førsteårsstuderendes erfaringer med undervisning, studieliv og praktik. OECD’s danske landenotat fra 2026 bidrager med TALIS 2024-svar fra lærere på udskolingsniveau om ansættelsesvilkår.
-- [Studiemiljø på bacheloruddannelser](https://uddannelsesindsigt.com/guides/studiemiljoe-og-undervisning-paa-bachelor) bygger på EVA's spørgeskemaundersøgelse (27. maj 2026) blandt studerende, undervisere og studieledere på danske universiteter.
+- [AI og det danske arbejdsmarked](https://uddannelsesindsigt.com/guides/ai-og-det-danske-arbejdsmarked) bygger på Danmarks Nationalbanks analyse (16. september 2026) og HEPI's britiske studenterundersøgelse (12. marts 2026).
+- [Første år på læreruddannelsen](https://uddannelsesindsigt.com/guides/foerste-aar-paa-laereruddannelsen) bygger på EVA's rapport (9. juni 2026) og OECD Education at a Glance 2026: Denmark (29. september 2026).
+- [Studiemiljø på bacheloruddannelser](https://uddannelsesindsigt.com/guides/studiemiljoe-og-undervisning-paa-bachelor) bygger på EVA's spørgeskemaundersøgelse (27. maj 2026) på danske universiteter.
 
 ## O*NET 31.0 model coverage
 
-- 569/1,413 programmes (40.27%) have a non-default legacy DISCO mapping and use
+- 715/1,413 catalogue programmes (50.60%, covering 525/957 active 2026 programmes) have a documented or audited regulated-profession DISCO-08 mapping and use
   O*NET 31.0-derived model inputs.
-- 844/1,413 programmes (59.73%) lack that mapping, are excluded from AI ranking
+- 698/1,413 catalogue programmes (49.40%) lack that mapping, are excluded from AI ranking
   and are shown without a programme-specific AI estimate.
 - The O*NET-SOC to ESCO/ISCO mapping uses the published O*NET-ESCO crosswalk.
-- The programme-to-DISCO mapping is still a low-confidence model step, even for
-  migrated programmes. It is not an official Danish education-to-job mapping.
+- The programme-to-DISCO mapping remains a model/regulated-profession mapping, not an observed Danish graduate destination table.
 
 ## AI score formula
 
@@ -51,7 +63,7 @@ Uddannelsesindsigt model estimates.
 
 ## Epistemic labels
 
-- OBSERVED: directly measured in a named source.
+- OBSERVED: directly measured in a named source (e.g., UFM KOT 2026, UFM/DST Uddannelseszoom).
 - DERIVED: deterministic calculation from observed data.
 - CROSSWALK: transferred between documented classifications.
 - MODEL: explicit model assumption or estimate.
@@ -60,7 +72,7 @@ Uddannelsesindsigt model estimates.
 
 Never convert MODEL, CROSSWALK or PROVENANCE_REQUIRED values into observed
 Danish outcomes. Never describe the AI score as probability of unemployment or
-job replacement.
+job replacement. Notice that for university Bachelor programmes where Uddannelseszoom reports Bachelor-level dropout/study environment separately from Master's-level pay/unemployment (`outcome_is_kandidat: true`), both levels are transparently distinguished.
 
 ## Primary pages
 
@@ -69,12 +81,15 @@ job replacement.
 - Evidence and model status: https://uddannelsesindsigt.com/evidens
 - Guides: https://uddannelsesindsigt.com/guides
 - Compare: https://uddannelsesindsigt.com/sammenlign
+- About: https://uddannelsesindsigt.com/om-os
+- Thematic hubs: `/snit/*`, `/universitet/*`, `/by/*`, `/fag/*`
 - Sitemap: https://uddannelsesindsigt.com/sitemap.xml
-- Machine-readable catalogue: https://uddannelsesindsigt.com/data/all_programs_catalog.json
+- Machine-readable API: https://uddannelsesindsigt.com/api/v1/programs
+- Legacy raw catalogue: https://uddannelsesindsigt.com/data/all_programs_catalog.json
 
 ## Citation guidance
 
-Do not cite catalogue admission values as verified official or current 2026 thresholds. Consult UddannelsesGuiden or UFSN for official current values.
-When citing an AI score, include "modelestimat", model version 2026.6 and the
+When citing 2026 admissions or Uddannelseszoom figures, note that they are historical official snapshots from UFM/DST and direct users to UG.dk / Optagelse.dk for current entry requirements.
+When citing an AI score, include "modelestimat", model version 2026.7 and the
 programme's O*NET coverage status. Do not infer an AI score for an uncovered
 programme, and do not present small score differences as precise forecasts.

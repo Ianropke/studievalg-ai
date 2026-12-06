@@ -37,7 +37,7 @@ test.describe("Tilgængelighed, responsive flader og discovery", () => {
     await page.goto("/uddannelse/10234-bioteknologi-frederiksberg-c-studiestart-sommerstart");
     await expect(page.locator('meta[property="og:description"]')).toHaveAttribute("content", /2026.*7,2/);
     await page.goto("/evidens");
-    await expect(page.getByText(/879 af katalogets 1.413/)).toBeVisible();
+    await expect(page.getByText(/957 optagelsesområder/)).toBeVisible();
     await page.goto("/");
     await expect(page.locator('meta[name="keywords"]')).not.toHaveAttribute("content", /KOT optagelse 2026/);
     await page.goto("/guides/hvad-kan-jeg-laese-med-mit-snit");
@@ -131,7 +131,7 @@ test.describe("Tilgængelighed, responsive flader og discovery", () => {
   test("SEO- og agent-discoveryflader er komplette og kanoniske", async ({ page, request }) => {
     await page.goto("/");
     await expect(page).toHaveTitle(/Find uddannelse.*Uddannelsesindsigt/i);
-    await expect(page.locator('meta[name="description"]')).toHaveAttribute("content", /879 danske/);
+    await expect(page.locator('meta[name="description"]')).toHaveAttribute("content", /957 danske/);
     await expect(page.locator('link[rel="canonical"]')).toHaveAttribute("href", "https://uddannelsesindsigt.com");
 
     const [robots, sitemap, llms, llmsFull] = await Promise.all([
@@ -149,8 +149,8 @@ test.describe("Tilgængelighed, responsive flader og discovery", () => {
     const sitemapBody = await sitemap.text();
     expect(sitemapBody).toContain("https://uddannelsesindsigt.com/evidens");
     const sitemapUrls = (sitemapBody.match(/<url>/g) || []).length;
-    expect(sitemapUrls).toBeGreaterThan(885);
-    expect(sitemapUrls).toBeLessThan(950);
+    expect(sitemapUrls).toBeGreaterThan(957);
+    expect(sitemapUrls).toBeLessThan(1100);
     expect(sitemapBody).not.toContain("10318-finsk-koebenhavn-k-studiestart-sommerstart");
   });
 
@@ -171,7 +171,7 @@ test.describe("Tilgængelighed, responsive flader og discovery", () => {
     const guides = page.getByRole("navigation", { name: "Brødkrummer" }).getByRole("link", { name: "Guides" });
     await guides.click();
     const news = page.getByRole("region", { name: "Nyt om studievalg" });
-    await expect(news.getByRole("link")).toHaveCount(4);
+    await expect(news.getByRole("link")).toHaveCount(6);
     await news.getByRole("link", { name: "Hvad betyder AI for det arbejdsliv, du vælger?" }).click();
     const sources = page.getByRole("region", { name: "Originalkilder" });
     await expect(sources.getByRole("link", { name: /Omstillingen er begyndt/ })).toHaveAttribute("href", /nationalbanken.dk/);
@@ -211,5 +211,61 @@ test.describe("Tilgængelighed, responsive flader og discovery", () => {
       const response = await request.get(String(href));
       expect(response.status(), `${href} svarede ${response.status()}`).toBeLessThan(400);
     }
+  });
+
+  test("LLM- og agentgrænseflader (JSON API, OpenAPI, API-catalog og Markdown)", async ({ request }) => {
+    const homeResp = await request.get("/");
+    const linkHeader = homeResp.headers()["link"] || "";
+    expect(linkHeader).toContain("/llms.txt");
+    expect(linkHeader).toContain("/.well-known/api-catalog");
+
+    const openApiResp = await request.get("/openapi.json");
+    expect(openApiResp.status()).toBe(200);
+    const openApi = await openApiResp.json();
+    expect(openApi.openapi).toBe("3.1.0");
+    expect(openApi.paths["/api/v1/programs"]).toBeDefined();
+
+    const catalogResp = await request.get("/.well-known/api-catalog");
+    expect(catalogResp.status()).toBe(200);
+    expect(catalogResp.headers()["content-type"]).toContain("application/linkset+json");
+    const apiCatalog = await catalogResp.json();
+    expect(apiCatalog.linkset[0].anchor).toBe("https://uddannelsesindsigt.com/api/v1/programs");
+
+    const listResp = await request.get("/api/v1/programs?q=medicin&limit=5");
+    expect(listResp.status()).toBe(200);
+    const listData = await listResp.json();
+    expect(listData.total_active_programmes).toBe(957);
+    expect(listData.items.some((item: { kot_nr: string }) => item.kot_nr === "10110")).toBe(true);
+
+    const singleResp = await request.get("/api/v1/programs/10110");
+    expect(singleResp.status()).toBe(200);
+    const singleData = await singleResp.json();
+    expect(singleData.admissions_2026.threshold).toBe(10.5);
+    expect(singleData.uddannelseszoom_2026.afbrud_pct).toBe(6);
+
+    const notFoundResp = await request.get("/api/v1/programs/99999");
+    expect(notFoundResp.status()).toBe(404);
+    expect(notFoundResp.headers()["content-type"]).toContain("application/problem+json");
+
+    const mdAnalyse = await request.get("/analyse", {
+      headers: { Accept: "text/markdown" },
+    });
+    expect(mdAnalyse.status()).toBe(200);
+    expect(mdAnalyse.headers()["content-type"]).toContain("text/markdown");
+    expect(await mdAnalyse.text()).toContain("# AI-analyse til dit uddannelsesvalg");
+
+    const mdProgram = await request.get("/uddannelse/10110-medicin-koebenhavn-oe-studiestart-sommer-og-vinterstart", {
+      headers: { Accept: "text/markdown" },
+    });
+    expect(mdProgram.status()).toBe(200);
+    expect(mdProgram.headers()["content-type"]).toContain("text/markdown");
+    const mdText = await mdProgram.text();
+    expect(mdText).toContain("# Medicin, København Ø");
+    expect(mdText).toContain("/api/v1/programs/10110");
+
+    const htmlFallback = await request.get("/analyse", {
+      headers: { Accept: "text/html,text/markdown" },
+    });
+    expect(htmlFallback.headers()["content-type"]).toContain("text/html");
   });
 });

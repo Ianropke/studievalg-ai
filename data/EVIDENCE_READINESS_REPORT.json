@@ -4,12 +4,12 @@
   "programme_count": 1413,
   "client_metric_coverage": {
     "onet31_model_crosswalk": {
-      "complete_count": 569,
-      "share": 0.4027
+      "complete_count": 715,
+      "share": 0.506
     },
     "legacy_or_unmapped_ai": {
-      "count": 844,
-      "share": 0.5973
+      "count": 698,
+      "share": 0.494
     },
     "labour_demand_complete_provenance": {
       "complete_count": 0,
@@ -28,7 +28,7 @@
     "valid_unique_programme_disco_mappings": 0,
     "labour_observation_rows": 0,
     "salary_observation_rows": 522,
-    "ai_observation_rows": 13,
+    "ai_observation_rows": 27,
     "programme_labour_chains": 0,
     "programme_salary_chains": 0,
     "programme_ai_chains": 0

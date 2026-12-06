@@ -14,6 +14,20 @@ import { admission2026Institution, admission2026Label, admission2026Threshold, g
 import { formatDanishNumber, parseGpaInput } from "@/lib/resultSorting";
 import { browsePrograms } from "@/lib/browseCatalog";
 import { choiceParams } from "@/lib/shareMatch";
+import uddannelseszoomCompare from "@/data/uddannelseszoom_compare.json";
+
+type CompareUzItem = {
+  loen?: number | null;
+  loen_er_kandidat?: boolean;
+  loen10?: number | null;
+  ledighed?: number | null;
+  ledighed_er_kandidat?: boolean;
+  afbrud?: number | null;
+  praktik?: number | null;
+  ug_url?: string | null;
+};
+
+const UZ_COMPARE = uddannelseszoomCompare.records as Record<string, CompareUzItem>;
 
 export function CompareClient() {
   const searchParams = useSearchParams();
@@ -316,6 +330,90 @@ export function CompareClient() {
                               ? "På eller over kvotienten i 2026"
                               : "Under kvotienten i 2026"}
                       </span>
+                    </td>
+                  );
+                })}
+              </tr>
+              <tr>
+                <td className="p-4 font-semibold text-[#545D71]">
+                  Månedsløn, nyuddannet
+                  <span className="block text-[10px] font-normal text-[#545D71]">Observeret · UFM/DST</span>
+                </td>
+                {selectedPrograms.map((prog) => {
+                  const uz = UZ_COMPARE[String(prog.kot_nr ?? "")];
+                  return (
+                    <td key={createProgramSlug(prog)} className="p-4">
+                      {uz?.loen !== null && uz?.loen !== undefined ? (
+                        <>
+                          <span className="font-mono-data font-bold text-[#12172B] block">
+                            {uz.loen.toLocaleString("da-DK")} kr.
+                          </span>
+                          <span className="text-[10px] text-[#545D71] block mt-0.5">
+                            {uz.loen_er_kandidat ? "Efter typisk kandidat" : "Direkte efter udd."}
+                            {uz.loen10 ? ` · 10 år: ${uz.loen10.toLocaleString("da-DK")} kr.` : ""}
+                          </span>
+                        </>
+                      ) : (
+                        <span className="text-[#545D71]">Ikke oplyst</span>
+                      )}
+                    </td>
+                  );
+                })}
+              </tr>
+              <tr>
+                <td className="p-4 font-semibold text-[#545D71]">
+                  Dimittendledighed &amp; 1.-års frafald
+                  <span className="block text-[10px] font-normal text-[#545D71]">Observeret · UFM/DST</span>
+                </td>
+                {selectedPrograms.map((prog) => {
+                  const uz = UZ_COMPARE[String(prog.kot_nr ?? "")];
+                  const hasLedighed = uz?.ledighed !== null && uz?.ledighed !== undefined;
+                  const hasAfbrud = uz?.afbrud !== null && uz?.afbrud !== undefined;
+                  return (
+                    <td key={createProgramSlug(prog)} className="p-4 space-y-1">
+                      <div className="text-[#12172B]">
+                        <span className="font-semibold">Ledighed: </span>
+                        <span className="font-mono-data font-bold">
+                          {hasLedighed ? `${uz.ledighed}%` : "Ikke oplyst"}
+                        </span>
+                        {hasLedighed && uz.ledighed_er_kandidat && (
+                          <span className="text-[10px] text-[#545D71]"> (kandidat)</span>
+                        )}
+                      </div>
+                      <div className="text-[#12172B]">
+                        <span className="font-semibold">Frafald: </span>
+                        <span className="font-mono-data font-bold">
+                          {hasAfbrud ? `${uz.afbrud}%` : "Ikke oplyst"}
+                        </span>
+                      </div>
+                    </td>
+                  );
+                })}
+              </tr>
+              <tr>
+                <td className="p-4 font-semibold text-[#545D71]">
+                  Praktik &amp; adgangskrav
+                  <span className="block text-[10px] font-normal text-[#545D71]">Uddannelseszoom / UG.dk</span>
+                </td>
+                {selectedPrograms.map((prog) => {
+                  const uz = UZ_COMPARE[String(prog.kot_nr ?? "")];
+                  return (
+                    <td key={createProgramSlug(prog)} className="p-4 space-y-1.5">
+                      <div className="font-mono-data text-[#12172B]">
+                        {uz?.praktik !== null && uz?.praktik !== undefined
+                          ? `${uz.praktik.toLocaleString("da-DK", { maximumFractionDigits: 1 })}% praktik`
+                          : "Praktik ikke oplyst"}
+                      </div>
+                      {uz?.ug_url && (
+                        <a
+                          href={uz.ug_url}
+                          target="_blank"
+                          rel="noreferrer"
+                          className="inline-block text-[11px] font-bold text-[#1D4ED8] hover:underline"
+                        >
+                          Adgangskrav på UG.dk ↗
+                        </a>
+                      )}
                     </td>
                   );
                 })}

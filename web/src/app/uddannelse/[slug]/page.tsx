@@ -15,6 +15,12 @@ import { admission2026Institution, admission2026Label, getAdmission2026 } from "
 import { ProgramDetailActions } from "@/components/ProgramDetailActions";
 import { buildProgramMetaDescription, buildProgramSeoTitle } from "@/lib/seoHelpers";
 import { buildAdmissionsHistory, buildProgramFaq } from "@/lib/admissionsHistory";
+import {
+  formatDkk,
+  formatLikert,
+  formatPct,
+  getUddannelseszoomByKot,
+} from "@/lib/uddannelseszoom";
 
 export async function generateStaticParams() {
   const all = getAllPrograms();
@@ -97,6 +103,29 @@ export default async function UddannelsePage({ params }: { params: Promise<{ slu
   const roundedRobustScore = roundAiScore(robustScore);
   const isArchived = admission.kind !== "matched";
   const history = buildAdmissionsHistory(prog, admission);
+  const uz = !isArchived ? getUddannelseszoomByKot(kot) : null;
+  const uzKand = uz?.kandidat_udfald ?? null;
+  const outcomePay = uz?.maanedloen_nyudd ?? uzKand?.maanedloen_nyudd ?? null;
+  const outcomePayP25 = uz?.maanedloen_nyudd !== null && uz?.maanedloen_nyudd !== undefined ? uz.maanedloen_nyudd_p25 : (uzKand?.maanedloen_nyudd_p25 ?? null);
+  const outcomePayP75 = uz?.maanedloen_nyudd !== null && uz?.maanedloen_nyudd !== undefined ? uz.maanedloen_nyudd_p75 : (uzKand?.maanedloen_nyudd_p75 ?? null);
+  const outcomePayPeriod = uz?.maanedloen_nyudd !== null && uz?.maanedloen_nyudd !== undefined ? uz.maanedloen_nyudd_periode : (uzKand?.maanedloen_nyudd_periode ?? null);
+  const outcomePayN = uz?.maanedloen_nyudd !== null && uz?.maanedloen_nyudd !== undefined ? uz.maanedloen_nyudd_n : (uzKand?.maanedloen_nyudd_n ?? null);
+  const outcomePay10 = uz?.maanedloen_10aar ?? uzKand?.maanedloen_10aar ?? null;
+  const outcomeUnemp = uz?.ledighed_nyudd_pct ?? uzKand?.ledighed_nyudd_pct ?? null;
+  const outcomeUnempPeriod = uz?.ledighed_nyudd_pct !== null && uz?.ledighed_nyudd_pct !== undefined ? uz.ledighed_nyudd_periode : (uzKand?.ledighed_nyudd_periode ?? null);
+  const outcomeUnempN = uz?.ledighed_nyudd_pct !== null && uz?.ledighed_nyudd_pct !== undefined ? uz.ledighed_nyudd_n : (uzKand?.ledighed_nyudd_n ?? null);
+  const outcomeUnemp10 = uz?.ledighed_10aar_pct ?? uzKand?.ledighed_10aar_pct ?? null;
+  const outcomeIsKandidat = Boolean(
+    uz &&
+      uz.maanedloen_nyudd === null &&
+      uz.ledighed_nyudd_pct === null &&
+      uzKand &&
+      (uzKand.maanedloen_nyudd !== null || uzKand.ledighed_nyudd_pct !== null),
+  );
+  const outcomeBrancher = uz?.brancher?.length ? uz.brancher : (uzKand?.brancher ?? []);
+  const outcomeFoerstejob = uz?.foerstejob?.length ? uz.foerstejob : (uzKand?.foerstejob ?? []);
+  const outcomePrivatPct = uz?.privat_sektor_pct ?? uzKand?.privat_sektor_pct ?? null;
+
   const allActiveRelated = getAllPrograms()
     .filter((program) => getAdmission2026(program).kind === "matched" && String(program.kot_nr) !== kot && program.udbud_titel && normalizeProgramName(program.udbud_titel) === normalizeProgramName(title));
   const relatedPrograms = allActiveRelated
@@ -113,11 +142,15 @@ export default async function UddannelsePage({ params }: { params: Promise<{ slu
         aiEligible,
         aiBandLabel: aiBand(robustScore),
         roundedAiScore: roundedRobustScore,
+        observedPayDkk: outcomePay,
+        observedUnemploymentPct: outcomeUnemp,
+        observedOutcomeIsKandidat: outcomeIsKandidat,
+        observedKandidatTitle: uzKand ? `${uzKand.titel} (${uzKand.inst})` : null,
       })
     : [];
 
   // Schema.org Structured Data
-  const jsonLd = {
+  const jsonLd: Record<string, unknown> = {
     "@context": "https://schema.org",
     "@type": "EducationalOccupationalProgram",
     "name": title,
@@ -133,6 +166,22 @@ export default async function UddannelsePage({ params }: { params: Promise<{ slu
     "identifier": kot,
     "description": `Kvote 1 ved optaget i 2026: ${kv}; kontrollér aktuelle oplysninger hos uddannelsesstedet. ${aiEligible ? `${aiBand(robustScore)} AI-robusthed i et tydeligt markeret modelestimat.` : "AI-modelestimat ikke tilgængeligt."}`,
     "url": `https://uddannelsesindsigt.com/uddannelse/${slug}`,
+    ...(uz?.ug_url ? { "sameAs": uz.ug_url } : {}),
+    ...(outcomePay !== null
+      ? {
+          "salaryUponCompletion": {
+            "@type": "MonetaryAmountDistribution",
+            "name": outcomeIsKandidat
+              ? `Månedsløn, nyuddannet efter typisk kandidat (${uzKand?.titel || "Uddannelseszoom"})`
+              : "Månedsløn, nyuddannet (Uddannelseszoom)",
+            "currency": "DKK",
+            "duration": "P1M",
+            "median": outcomePay,
+            ...(outcomePayP25 !== null ? { "percentile25": outcomePayP25 } : {}),
+            ...(outcomePayP75 !== null ? { "percentile75": outcomePayP75 } : {}),
+          },
+        }
+      : {}),
   };
 
   const breadcrumbJsonLd = {
@@ -299,14 +348,14 @@ export default async function UddannelsePage({ params }: { params: Promise<{ slu
                   </span>
                 )}
               </div>
-              <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+              <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
                 {history.points.map((pt) => {
                   const pct = pt.numeric !== null ? Math.min(100, Math.max(8, Math.round((pt.numeric / 12) * 100))) : 0;
                   return (
                     <div key={pt.year} className="rounded-lg border border-[#E7E9EF] bg-white p-3 space-y-2">
                       <div className="flex items-center justify-between text-[11px] text-[#545D71]">
                         <span className="font-bold text-[#12172B]">{pt.year}</span>
-                        <span>{pt.year === 2026 ? "KOT 2026" : "Historik"}</span>
+                        <span>{pt.year === 2026 || pt.year === 2022 || pt.year === 2023 ? `KOT ${pt.year}` : "Historik"}</span>
                       </div>
                       <div className="font-mono-data text-base font-bold text-[#12172B]">{pt.label}</div>
                       {pt.numeric !== null ? (
@@ -324,8 +373,217 @@ export default async function UddannelsePage({ params }: { params: Promise<{ slu
                 })}
               </div>
               <p className="text-[11px] leading-relaxed text-[#545D71]">
-                2026-tallet stammer fra den officielle KOT-opgørelse (inkl. standby, hvis oplyst). Tidligere år (2019–2025) stammer fra katalogets historiske arkiv. Historiske kvotienter er ikke en garanti for fremtidigt optag.
+                2026-tallet stammer fra den officielle KOT-opgørelse (inkl. standby, hvis oplyst). Tidligere år (2019–2025) stammer fra officielle KOT-hovedtal og katalogets historiske arkiv. Historiske kvotienter er ikke en garanti for fremtidigt optag.
               </p>
+            </section>
+          )}
+
+          {!isArchived && (
+            <section aria-labelledby="uddannelseszoom-heading" className="bg-[#F7F8FA] p-5 rounded-xl border border-[#E7E9EF] space-y-4">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                <div>
+                  <h3 id="uddannelseszoom-heading" className="text-xs font-bold text-[#12172B] uppercase tracking-wider">
+                    Observerede registertal · Uddannelseszoom (UFM / DST)
+                  </h3>
+                  {uz && outcomeIsKandidat && uzKand && (
+                    <p className="text-xs text-[#545D71] mt-1">
+                      Frafald og studiehverdag gælder selve bacheloren. Da{" "}
+                      {uzKand.overgang_pct !== null ? `${uzKand.overgang_pct}%` : "hovedparten"} fortsætter på{" "}
+                      <strong className="text-[#12172B]">{uzKand.titel}</strong> ({uzKand.inst}), vises løn og ledighed for denne kandidatoverbygning.
+                    </p>
+                  )}
+                </div>
+                <span className="inline-flex w-fit items-center rounded-full border border-[#0F9D6E]/25 bg-[#E3F6EE] px-3 py-1 text-[11px] font-bold text-[#0B7A57]">
+                  {uz ? "Observeret registerdata · juni 2026" : "Registerdata ikke opgjort"}
+                </span>
+              </div>
+
+              {uz ? (
+                <>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+                    <div className="rounded-lg border border-[#E7E9EF] bg-white p-3.5 space-y-1">
+                      <span className="text-[11px] text-[#545D71] block">
+                        Månedsløn, nyuddannet{outcomeIsKandidat ? " (efter kandidat)" : ""}
+                      </span>
+                      <span className="font-mono-data text-lg font-bold text-[#12172B] block">
+                        {formatDkk(outcomePay)}
+                      </span>
+                      {outcomePayP25 !== null && outcomePayP75 !== null && (
+                        <span className="text-[11px] text-[#545D71] block">
+                          Spænd (25–75%): {outcomePayP25.toLocaleString("da-DK")}–{outcomePayP75.toLocaleString("da-DK")} kr.
+                        </span>
+                      )}
+                      {outcomePay10 !== null && (
+                        <span className="text-[11px] text-[#0B7A57] font-semibold block">
+                          10 år efter: {formatDkk(outcomePay10)}
+                        </span>
+                      )}
+                      {(outcomePayPeriod || outcomePayN) && (
+                        <span className="text-[10px] text-[#545D71] block">
+                          {[outcomePayPeriod, outcomePayN ? `n=${outcomePayN}` : null].filter(Boolean).join(" · ")}
+                        </span>
+                      )}
+                    </div>
+
+                    <div className="rounded-lg border border-[#E7E9EF] bg-white p-3.5 space-y-1">
+                      <span className="text-[11px] text-[#545D71] block">
+                        Dimittendledighed{outcomeIsKandidat ? " (efter kandidat)" : ""}
+                      </span>
+                      <span className="font-mono-data text-lg font-bold text-[#12172B] block">
+                        {formatPct(outcomeUnemp)}
+                      </span>
+                      {outcomeUnemp10 !== null && (
+                        <span className="text-[11px] text-[#545D71] block">
+                          Efter 10 år: {formatPct(outcomeUnemp10)}
+                        </span>
+                      )}
+                      {(outcomeUnempPeriod || outcomeUnempN) && (
+                        <span className="text-[10px] text-[#545D71] block">
+                          {[outcomeUnempPeriod, outcomeUnempN ? `n=${outcomeUnempN}` : null].filter(Boolean).join(" · ")}
+                        </span>
+                      )}
+                    </div>
+
+                    <div className="rounded-lg border border-[#E7E9EF] bg-white p-3.5 space-y-1">
+                      <span className="text-[11px] text-[#545D71] block">1.-års frafald</span>
+                      <span className="font-mono-data text-lg font-bold text-[#12172B] block">
+                        {formatPct(uz.afbrud_pct)}
+                      </span>
+                      {(uz.afbrud_periode || uz.afbrud_n) && (
+                        <span className="text-[10px] text-[#545D71] block">
+                          {[uz.afbrud_periode, uz.afbrud_n ? `n=${uz.afbrud_n}` : null].filter(Boolean).join(" · ")}
+                        </span>
+                      )}
+                    </div>
+
+                    <div className="rounded-lg border border-[#E7E9EF] bg-white p-3.5 space-y-1">
+                      <span className="text-[11px] text-[#545D71] block">Studiehverdag &amp; praktik</span>
+                      <span className="font-mono-data text-lg font-bold text-[#12172B] block">
+                        {uz.praktik_pct !== null ? `${formatPct(uz.praktik_pct, 1)} praktik` : "Praktik ikke oplyst"}
+                      </span>
+                      {uz.tidsforbrug_timer !== null && (
+                        <span className="text-[11px] text-[#545D71] block">
+                          Studietid: {uz.tidsforbrug_timer.toLocaleString("da-DK", { maximumFractionDigits: 1 })} t/uge
+                        </span>
+                      )}
+                      {uz.studiejob_pct !== null && (
+                        <span className="text-[11px] text-[#545D71] block">
+                          Studiejob i studietiden: {formatPct(uz.studiejob_pct)}
+                        </span>
+                      )}
+                    </div>
+                  </div>
+
+                  {(outcomeBrancher.length > 0 || outcomeFoerstejob.length > 0 || uz.hyppigste_kandidater.length > 0 || uz.fagligmiljo_likert !== null) && (
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                      {(outcomeBrancher.length > 0 || outcomeFoerstejob.length > 0 || uz.hyppigste_kandidater.length > 0) && (
+                        <div className="rounded-lg border border-[#E7E9EF] bg-white p-4 space-y-3 text-xs">
+                          {outcomeBrancher.length > 0 && (
+                            <div>
+                              <h4 className="font-bold text-[#12172B]">
+                                Typiske brancher{outcomePrivatPct !== null ? ` (${outcomePrivatPct}% privat / ${100 - outcomePrivatPct}% offentlig)` : ""}
+                              </h4>
+                              <ul className="mt-1.5 space-y-1 text-[#545D71]">
+                                {outcomeBrancher.map((b) => (
+                                  <li key={b.navn} className="flex justify-between gap-2">
+                                    <span>{b.navn}</span>
+                                    <span className="font-mono-data font-semibold text-[#12172B]">{b.pct}%</span>
+                                  </li>
+                                ))}
+                              </ul>
+                            </div>
+                          )}
+                          {outcomeFoerstejob.length > 0 && (
+                            <div>
+                              <h4 className="font-bold text-[#12172B]">Vejen til første job</h4>
+                              <ul className="mt-1.5 space-y-1 text-[#545D71]">
+                                {outcomeFoerstejob.map((item) => (
+                                  <li key={item.vej} className="flex justify-between gap-2">
+                                    <span>{item.vej}</span>
+                                    <span className="font-mono-data font-semibold text-[#12172B]">{item.pct}%</span>
+                                  </li>
+                                ))}
+                              </ul>
+                            </div>
+                          )}
+                          {uz.hyppigste_kandidater.length > 0 && (
+                            <div>
+                              <h4 className="font-bold text-[#12172B]">Hyppigste kandidatuddannelser</h4>
+                              <ul className="mt-1.5 space-y-1 text-[#545D71]">
+                                {uz.hyppigste_kandidater.map((item) => (
+                                  <li key={item.navn} className="flex justify-between gap-2">
+                                    <span>{item.navn}</span>
+                                    <span className="font-mono-data font-semibold text-[#12172B]">{item.pct}%</span>
+                                  </li>
+                                ))}
+                              </ul>
+                            </div>
+                          )}
+                        </div>
+                      )}
+
+                      {(uz.fagligmiljo_likert !== null || uz.socialtmiljo_likert !== null || uz.tilpas_likert !== null || uz.ruster_til_job_likert !== null) && (
+                        <div className="rounded-lg border border-[#E7E9EF] bg-white p-4 space-y-2 text-xs">
+                          <h4 className="font-bold text-[#12172B]">Studietrivsel &amp; udbytte (Danmarks Studieundersøgelse)</h4>
+                          <dl className="mt-2 grid grid-cols-2 gap-2.5 text-[#545D71]">
+                            <div>
+                              <dt className="text-[11px]">Fagligt miljø</dt>
+                              <dd className="font-mono-data font-bold text-[#12172B]">{formatLikert(uz.fagligmiljo_likert)}</dd>
+                            </div>
+                            <div>
+                              <dt className="text-[11px]">Socialt miljø</dt>
+                              <dd className="font-mono-data font-bold text-[#12172B]">{formatLikert(uz.socialtmiljo_likert)}</dd>
+                            </div>
+                            <div>
+                              <dt className="text-[11px]">Føler sig godt tilpas</dt>
+                              <dd className="font-mono-data font-bold text-[#12172B]">{formatLikert(uz.tilpas_likert)}</dd>
+                            </div>
+                            <div>
+                              <dt className="text-[11px]">Ruster til job</dt>
+                              <dd className="font-mono-data font-bold text-[#12172B]">{formatLikert(uz.ruster_til_job_likert)}</dd>
+                            </div>
+                          </dl>
+                          <p className="pt-1 text-[10px] text-[#545D71]">Skala fra 1 (lavest) til 5 (højest).</p>
+                        </div>
+                      )}
+                    </div>
+                  )}
+
+                  <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
+                    <p className="text-[11px] leading-relaxed text-[#545D71]">
+                      Kilde:{" "}
+                      <a href="https://ufsn.dk/statistik/uddannelseszoom" target="_blank" rel="noreferrer" className="underline font-semibold">
+                        Uddannelses- og Forskningsstyrelsen (Uddannelseszoom, juni 2026)
+                      </a>
+                      . Historiske registertal for tidligere årgange er ikke personlige garantier.
+                    </p>
+                    {uz.ug_url && (
+                      <a
+                        href={uz.ug_url}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="inline-flex items-center gap-1.5 rounded-lg border border-[#12172B] bg-white px-3.5 py-2 text-xs font-bold text-[#12172B] hover:bg-[#12172B] hover:text-white transition"
+                      >
+                        Se adgangskrav og opbygning på UG.dk ↗
+                      </a>
+                    )}
+                  </div>
+                </>
+              ) : (
+                <div className="flex flex-wrap items-center justify-between gap-3 text-xs text-[#545D71]">
+                  <p>
+                    Registertal fra Uddannelseszoom er endnu ikke tilgængelige for dette udbud (fx nyt 2026-udbud eller manglende entydig nøgle).
+                  </p>
+                  <a
+                    href="https://www.ug.dk"
+                    target="_blank"
+                    rel="noreferrer"
+                    className="inline-flex items-center gap-1.5 rounded-lg border border-[#D8DBE4] bg-white px-3.5 py-2 text-xs font-bold text-[#12172B] hover:border-[#12172B] transition"
+                  >
+                    Slå adgangskrav op på UG.dk ↗
+                  </a>
+                </div>
+              )}
             </section>
           )}
 

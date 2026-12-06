@@ -39,8 +39,8 @@ export default function EvidensPage() {
   const datasetJsonLd = {
     "@context": "https://schema.org",
     "@type": "Dataset",
-    "name": "Uddannelsesindsigt AI-robusthedsmodel 2026.6",
-    "description": "Modelbaserede AI-robusthedsindikatorer for danske videregående uddannelser med eksplicit O*NET 31.0-dækning og provenance.",
+    "name": "Uddannelsesindsigt AI-robusthedsmodel 2026.7",
+    "description": "Modelbaserede AI-robusthedsindikatorer for danske videregående uddannelser med eksplicit O*NET 31.0-dækning og provenance samt observerede UFM/DST registertal.",
     "url": "https://uddannelsesindsigt.com/evidens",
     "dateModified": DATA_STATUS.scoring.updatedAt,
     "version": DATA_STATUS.scoring.methodologyVersion,
@@ -82,10 +82,10 @@ export default function EvidensPage() {
           <div className="space-y-4">
             <div className="bg-[#FFFFFF] p-5 rounded-lg border-l-4 border-l-[#0F9D6E] border-y border-r border-[#E7E9EF] shadow-sm space-y-2">
               <div className="flex justify-between items-center">
-                <h3 className="font-bold text-[#12172B] text-xs uppercase tracking-wider">NIVEAU 1: OPTAGELSESDATA</h3>
-                <span className="font-mono-data text-[10px] text-[#545D71] bg-[#F7F8FA] px-2 py-0.5 rounded font-bold border border-[#D8DBE4]">Delvist verificeret</span>
+                <h3 className="font-bold text-[#12172B] text-xs uppercase tracking-wider">NIVEAU 1: OPTAGELSES- &amp; REGISTERDATA</h3>
+                <span className="font-mono-data text-[10px] text-[#0B7A57] bg-[#E3F6EE] px-2 py-0.5 rounded font-bold border border-[#0F9D6E]/25">Observeret</span>
               </div>
-              <p className="text-xs text-[#545D71] leading-relaxed">Den officielle <a href="https://ufsn.dk/statistik/soegning-og-optag-paa-videregaaende-uddannelser/grundtal-om-soegning-og-optagelse/kot-hovedtal/" className="underline font-semibold">KOT-opgørelse for 2026</a> indeholder 957 optagelsesområder. Vi viser 2026-udfald for 879 af katalogets 1.413 uddannelsestilbud, hvor KOT-nummer og navn stemmer overens efter enkel tekstnormalisering. Ved 40 fælles numre afviger navnet; 494 katalognumre findes ikke i filen, og 38 af filens numre mangler i kataloget. De håndteres ikke som sikre match. Kvote 1-statusser bevares særskilt; ledige pladser gælder optagelsestidspunktet, ikke nødvendigvis nu. En historisk kvotient garanterer ikke fremtidigt optag. <a href="https://www.ug.dk/artikel/aarets-optagelsestal" className="underline font-semibold">Se aktuelle optagelsestal på UddannelsesGuiden</a>.</p>
+              <p className="text-xs text-[#545D71] leading-relaxed">Den officielle <a href="https://ufsn.dk/statistik/soegning-og-optag-paa-videregaaende-uddannelser/grundtal-om-soegning-og-optagelse/kot-hovedtal/" className="underline font-semibold">KOT-opgørelse for 2026</a> omfatter 957 optagelsesområder — alle 957 er aktive i søgningen og som uddannelsessider (879 med direkte match i kataloget samt 78 nyere eller omdøbte 2026-udbud uden nedarvede AI-scorer). Historikken supplerer med officielle KOT-hovedtal for 2022 og 2023. Derudover vises observerede registertal fra <a href="https://ufsn.dk/statistik/uddannelseszoom" className="underline font-semibold">Uddannelseszoom (juni 2026)</a> — løn, dimittendledighed, 1.-års frafald og studiehverdag — for 731 af 957 udbud efter entydigt institutions-, titel- og kommunematch. <a href="https://www.ug.dk/artikel/aarets-optagelsestal" className="underline font-semibold">Se aktuelle optagelsestal på UddannelsesGuiden</a>.</p>
             </div>
             <div className="bg-[#FFFFFF] p-5 rounded-lg border-l-4 border-l-[#2563EB] border-y border-r border-[#E7E9EF] shadow-sm space-y-2">
               <div className="flex justify-between items-center">
@@ -141,7 +141,7 @@ export default function EvidensPage() {
         <section className="bg-[#FFFFFF] border border-[#E7E9EF] rounded-xl p-8 card-shadow space-y-4">
           <h2 className="text-xl font-bold text-[#12172B] font-display">Ofte stillede spørgsmål</h2>
           <div className="space-y-3 text-sm text-[#545D71]">
-            <p><strong>Hvordan beregnes AI-robusthedsscorerne?</strong> AI-robusthed beregnes efter den fælles formel: 75% × (1 − automation_risk) + 25% × augmentation_potential, med værdier begrænset til 10–100. Fra modelversion 2026.6 bygger de migrerede værdier på O*NET 31.0-aktivitetsratings, aggregeret via O*NET-ESCO/ISCO og den tilgængelige DISCO-kobling. Det er stadig et crosswalk-/modelestimat — ikke en prognose for arbejdsløshed eller jobmuligheder.</p>
+            <p><strong>Hvordan beregnes AI-robusthedsscorerne?</strong> AI-robusthed beregnes efter den fælles formel: 75% × (1 − automation_risk) + 25% × augmentation_potential, med værdier begrænset til 10–100. Fra modelversion {DATA_STATUS.scoring.methodologyVersion} bygger de migrerede værdier på O*NET 31.0-aktivitetsratings, aggregeret via O*NET-ESCO/ISCO og dokumenterede eller lovregulerede DISCO-koblinger. Det er stadig et crosswalk-/modelestimat — ikke en prognose for arbejdsløshed eller jobmuligheder.</p>
             <p><strong>Hvor stor er O*NET 31.0-dækningen?</strong> {DATA_STATUS.scoring.mappedProgrammeCount} af {DATA_STATUS.catalogue.programmeCount} uddannelser ({Math.round(DATA_STATUS.scoring.mappedProgrammeShare * 100)}%) har en ikke-standard DISCO-kobling og kan indgå i AI-rangering. De resterende {DATA_STATUS.scoring.baselineProgrammeCount} vises uden programspecifikt AI-estimat.</p>
             <p><strong>Hvor kommer dataene fra?</strong> Platformen anvender blandt andet UFM, Danmarks Statistik og internationale arbejdsmarkeds- og opgavedatasæt. O*NET 31.0-råfiler, source hashes, transformationsformel og migrationsrapport ligger i det offentlige repository.</p>
           </div>

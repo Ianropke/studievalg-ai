@@ -1,6 +1,23 @@
 import type { Admission2026 } from "./admissions2026";
 import type { CatalogProgramItem } from "./slugUtils";
 import { stripStudyStart } from "./seoHelpers";
+import kotHistorySnapshot from "../data/kot_history_2022_2023.json";
+
+type KotYearRecord = {
+  title: string;
+  kvote1_raw: string;
+  threshold: number | null;
+  standby_raw: string | null;
+};
+
+type KotHistoryEntry = {
+  y2022?: KotYearRecord;
+  y2023?: KotYearRecord;
+};
+
+const KOT_HISTORY = kotHistorySnapshot.records as Record<string, KotHistoryEntry>;
+const normalizeTitle = (value: string) =>
+  value.normalize("NFC").trim().replace(/\s+/g, " ").toLowerCase();
 
 export interface AdmissionHistoryPoint {
   year: number;
@@ -43,13 +60,42 @@ export function buildAdmissionsHistory(
 ): AdmissionsHistorySummary {
   const points: AdmissionHistoryPoint[] = [];
 
-  const historicalYears: Array<{ year: number; key: string }> = [
-    { year: 2019, key: "kvotient_2019" },
+  const parsed2019 = parseHistoricalValue(prog.kvotient_2019);
+  if (parsed2019) {
+    points.push({
+      year: 2019,
+      label: parsed2019.label,
+      numeric: parsed2019.numeric,
+      source: "archive",
+    });
+  }
+
+  const kotNr = String(prog.kot_nr ?? "");
+  const titleNorm = normalizeTitle(String(prog.udbud_titel ?? ""));
+  const histEntry = KOT_HISTORY[kotNr];
+  for (const [year, key] of [
+    [2022, "y2022"],
+    [2023, "y2023"],
+  ] as const) {
+    const rec = histEntry?.[key];
+    if (rec && titleNorm && normalizeTitle(rec.title) === titleNorm) {
+      points.push({
+        year,
+        label:
+          rec.threshold !== null
+            ? rec.threshold.toLocaleString("da-DK", { minimumFractionDigits: 1, maximumFractionDigits: 1 })
+            : rec.kvote1_raw,
+        numeric: rec.threshold,
+        source: "archive",
+        standby: rec.standby_raw,
+      });
+    }
+  }
+
+  for (const { year, key } of [
     { year: 2024, key: "kvotient_2024" },
     { year: 2025, key: "kvotient_2025" },
-  ];
-
-  for (const { year, key } of historicalYears) {
+  ]) {
     const parsed = parseHistoricalValue(prog[key]);
     if (parsed) {
       points.push({
@@ -119,6 +165,10 @@ export function buildProgramFaq(params: {
   aiEligible: boolean;
   aiBandLabel?: string;
   roundedAiScore?: number;
+  observedPayDkk?: number | null;
+  observedUnemploymentPct?: number | null;
+  observedOutcomeIsKandidat?: boolean;
+  observedKandidatTitle?: string | null;
 }): ProgramFaqItem[] {
   const {
     title,
@@ -130,6 +180,10 @@ export function buildProgramFaq(params: {
     aiEligible,
     aiBandLabel,
     roundedAiScore,
+    observedPayDkk,
+    observedUnemploymentPct,
+    observedOutcomeIsKandidat,
+    observedKandidatTitle,
   } = params;
   const cleanTitle = stripStudyStart(title);
 
@@ -166,5 +220,26 @@ export function buildProgramFaq(params: {
             : `Der er endnu ikke en dokumenteret O*NET 31.0-kobling for denne uddannelse, og derfor vises der ikke et AI-estimat. Brug fagligt indhold, studieordning og studievejledning som dit primære beslutningsgrundlag.`,
         };
 
-  return [q1, q2, q3];
+  const items: ProgramFaqItem[] = [q1, q2, q3];
+  if (
+    (observedPayDkk !== null && observedPayDkk !== undefined) ||
+    (observedUnemploymentPct !== null && observedUnemploymentPct !== undefined)
+  ) {
+    const parts: string[] = [];
+    if (observedPayDkk !== null && observedPayDkk !== undefined) {
+      parts.push(`median månedsløn for nyuddannede på ${observedPayDkk.toLocaleString("da-DK")} kr. før skat inkl. pension`);
+    }
+    if (observedUnemploymentPct !== null && observedUnemploymentPct !== undefined) {
+      parts.push(`dimittendledighed på ${observedUnemploymentPct}%`);
+    }
+    const levelPrefix = observedOutcomeIsKandidat
+      ? `For den hyppigste kandidatoverbygning (${observedKandidatTitle || cleanTitle}) viser registertal fra Uddannelseszoom`
+      : `For ${cleanTitle} ved ${institution} viser registertal fra Uddannelseszoom`;
+    items.push({
+      question: `Hvad er løn og ledighed efter ${cleanTitle.split(",")[0]}?`,
+      answer: `${levelPrefix} (UFM/Danmarks Statistik) en ${parts.join(" og ")}. Tallene bygger på tidligere årgange og er ikke en garanti for fremtidige løn- eller jobvilkår.`,
+    });
+  }
+
+  return items;
 }

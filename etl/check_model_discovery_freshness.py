@@ -13,9 +13,9 @@ import re
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-EXPECTED_MODEL = "2026.6"
+EXPECTED_MODEL = "2026.7"
 EXPECTED_ONET = "31.0"
-EXPECTED_MAPPED = 569
+EXPECTED_MAPPED = 715
 EXPECTED_TOTAL = 1413
 SITE = "https://uddannelsesindsigt.com"
 
@@ -42,7 +42,7 @@ def local_checks() -> None:
     require(report.get("programme_count") == EXPECTED_TOTAL, "catalogue count drifted")
     for text, name in ((llms, "llms.txt"), (llms_full, "llms-full.txt")):
         require("O*NET 31.0" in text, f"{name} lacks the active source version")
-        require("569" in text and ("1.413" in text or "1,413" in text), f"{name} lacks coverage disclosure")
+        require("715" in text and ("1.413" in text or "1,413" in text), f"{name} lacks coverage disclosure")
     require('allow: "/"' in robots, "robots route no longer allows public crawling")
     require("sitemap.xml" in robots, "robots route lacks sitemap discovery")
     require("MODEL_LAST_MODIFIED" in sitemap, "sitemap is not tied to model freshness")
@@ -68,9 +68,9 @@ def live_checks() -> None:
     live_expectations = {
         "/robots.txt": ("sitemap.xml",),
         "/sitemap.xml": ("/evidens", "/guides/ai-og-uddannelsesvalg"),
-        "/llms.txt": ("O*NET 31.0", "569", "1.413"),
-        "/llms-full.txt": ("model version: 2026.6", "O*NET 31.0", "PROVENANCE_REQUIRED"),
-        "/evidens": ("O*NET 31.0", "569", "legacy-baseline"),
+        "/llms.txt": ("O*NET 31.0", "715", "1.413"),
+        "/llms-full.txt": ("model version: 2026.7", "O*NET 31.0", "PROVENANCE_REQUIRED"),
+        "/evidens": ("O*NET 31.0", "715", "legacy-baseline"),
     }
     for path, needles in live_expectations.items():
         body = get(SITE + path).text
