@@ -31,6 +31,7 @@ export const config = {
     "/evidens",
     "/guides",
     "/guides/:path*",
+    "/lister/:path*",
     "/om-os",
     "/uddannelse/:path*",
   ],

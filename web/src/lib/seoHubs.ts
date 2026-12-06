@@ -7,6 +7,11 @@ import {
 } from "./admissions2026";
 import { extractProgramCity } from "./textUtils";
 import { stripStudyStart } from "./seoHelpers";
+import {
+  formatDkk,
+  getUddannelseszoomByKot,
+  resolveUddannelseszoomOutcomes,
+} from "./uddannelseszoom";
 
 export type HubKind = "snit" | "universitet" | "by" | "fag";
 
@@ -36,6 +41,11 @@ export interface EnrichedHubProgram {
   threshold: number | null;
   standbyRaw: string | null;
   kvote1Raw: string;
+  payNyudd: number | null;
+  pay10Aar: number | null;
+  unempNyuddPct: number | null;
+  afbrudPct: number | null;
+  outcomeIsKandidat: boolean;
 }
 
 export interface HubPageData {
@@ -47,6 +57,9 @@ export interface HubPageData {
     allAdmitted: number;
     lowestThreshold: number | null;
     highestThreshold: number | null;
+    payCount: number;
+    lowestPay: number | null;
+    highestPay: number | null;
   };
   faqs: Array<{ question: string; answer: string }>;
   siblingHubs: Array<{ slug: string; shortLabel: string; href: string }>;
@@ -61,9 +74,9 @@ export const GPA_HUBS: HubConfig[] = [
     slug: "alle-optaget",
     shortLabel: "Alle optaget",
     h1: "Uddannelser hvor alle blev optaget i 2026",
-    seoTitle: "Alle optaget i 2026: 480 uddannelser | Uddannelsesindsigt",
+    seoTitle: "Alle optaget i 2026: 522 uddannelser | Uddannelsesindsigt",
     description:
-      "Se alle 480 danske videregående uddannelser hvor alle kvalificerede ansøgere blev optaget i 2026. Uafhængigt overblik uden reklamer.",
+      "Se alle 522 danske videregående uddannelser hvor alle kvalificerede ansøgere blev optaget i 2026 — inkl. løn og ledighed.",
     intro:
       "På over halvdelen af de danske videregående uddannelser i 2026 blev alle kvalificerede ansøgere optaget i Kvote 1. Her skal du opfylde de specifikke fagkrav, men der var ingen karaktergrænse i 2026.",
     badge: "Kvote 1 · optaget i 2026",
@@ -445,9 +458,9 @@ export const SUBJECT_HUBS: HubConfig[] = [
     slug: "medicin",
     shortLabel: "Medicin",
     h1: "Medicin (læge): Adgangskvotienter 2026 i Danmark",
-    seoTitle: "Medicin adgangskvotient 2026 (KU, AAU, Køge)",
+    seoTitle: "Medicin adgangskvotient 2026 (KU, AU, SDU, AAU)",
     description:
-      "Se og sammenlign Kvote 1-adgangskvotienter og standby-tal for Medicin ved optaget i 2026 samt historisk udvikling.",
+      "Sammenlign Kvote 1-kvotienter for Medicin i 2026 på KU, AU, SDU (Odense/Esbjerg), AAU og Køge inkl. løn og ledighed.",
     intro:
       "Overblik over de aktive 2026-udbud af Medicin i kataloget med Kvote 1-kvotienter og standby-oplysninger.",
     badge: "Fagoverblik: Medicin · 2026",
@@ -522,7 +535,7 @@ export const SUBJECT_HUBS: HubConfig[] = [
     h1: "Læreruddannelsen: Adgangskvotienter 2026 i Danmark",
     seoTitle: "Læreruddannelsen adgangskvotient 2026 – alle byer",
     description:
-      "Overblik over 28 aktive læreruddannelser i Danmark med Kvote 1-adgangskvotienter og Alle optaget-status fra optaget i 2026.",
+      "Overblik over 30 aktive læreruddannelser i Danmark med Kvote 1-adgangskvotienter og Alle optaget-status fra optaget i 2026.",
     intro:
       "Sammenlign folkeskolelæreruddannelsen og Den Frie Lærerskole på tværs af studiesteder i Danmark ud fra optaget i 2026.",
     badge: "Fagoverblik: Lærer · 2026",
@@ -567,13 +580,103 @@ export const SUBJECT_HUBS: HubConfig[] = [
     h1: "Socialrådgiver: Adgangskvotienter 2026 i Danmark",
     seoTitle: "Socialrådgiver adgangskvotient 2026 – alle byer",
     description:
-      "Se alle 25 aktive socialrådgiveruddannelser i Danmark med Kvote 1-tal og Alle optaget-status fra optaget i 2026.",
+      "Se alle 27 aktive socialrådgiveruddannelser i Danmark med Kvote 1-tal og Alle optaget-status fra optaget i 2026.",
     intro:
       "Samlet overblik over socialrådgiveruddannelsen i hele landet med 2026-optagelsestal og direkte links til sammenligning.",
     badge: "Fagoverblik: Socialrådgiver · 2026",
     searchHref: "/#valg?q=socialrådgiver",
     searchLabel: "Søg Socialrådgiver i søgeværktøjet",
     match: (p) => /socialrådgiver/i.test(p.title),
+  },
+  {
+    kind: "fag",
+    slug: "oekonomi",
+    shortLabel: "Økonomi & Polit",
+    h1: "Økonomi og Polit: Adgangskvotienter 2026 i Danmark",
+    seoTitle: "Økonomi og Polit adgangskvotient 2026 (KU, AU, SDU)",
+    description:
+      "Sammenlign Kvote 1-adgangskvotienter, startløn og dimittendledighed for Økonomi og Polit på KU, AU og SDU i 2026.",
+    intro:
+      "Overblik over samfundsøkonomiske bacheloruddannelser (Økonomi/Polit, Matematik-økonomi og Politik og økonomi) med KOT 2026-tal og Uddannelseszoom.",
+    badge: "Fagoverblik: Økonomi · 2026",
+    searchHref: "/#valg?q=økonomi",
+    searchLabel: "Søg Økonomi i søgeværktøjet",
+    match: (p) => /^(økonomi|polit|nationaløkonomi|matematisk økonomi|economics)/i.test(p.title),
+  },
+  {
+    kind: "fag",
+    slug: "statskundskab",
+    shortLabel: "Statskundskab",
+    h1: "Statskundskab: Adgangskvotienter 2026 på alle universiteter",
+    seoTitle: "Statskundskab adgangskvotient 2026 (KU, AU, SDU, AAU)",
+    description:
+      "Se og sammenlign Statskundskab i København, Aarhus, Odense og Aalborg: Kvote 1-tal i 2026, frafald, startløn og ledighed.",
+    intro:
+      "Statskundskab udbydes på fire danske universiteter med tydelige forskelle i Kvote 1-kvotient. Sammenlign adgangstal, løn og studiehverdag side om side.",
+    badge: "Fagoverblik: Statskundskab · 2026",
+    searchHref: "/#valg?q=statskundskab",
+    searchLabel: "Søg Statskundskab i søgeværktøjet",
+    match: (p) => /^statskundskab/i.test(p.title),
+  },
+  {
+    kind: "fag",
+    slug: "tandlaege",
+    shortLabel: "Tandlæge (Odontologi)",
+    h1: "Tandlæge (Odontologi): Adgangskvotienter 2026",
+    seoTitle: "Tandlæge (Odontologi) adgangskvotient 2026 (KU og AU)",
+    description:
+      "Se Kvote 1-adgangskvotienter, startløn og dimittendledighed for Odontologi (tandlæge) på Københavns og Aarhus Universitet i 2026.",
+    intro:
+      "Tandlægeuddannelsen (Odontologi) udbydes på KU og AU og ligger blandt landets absolut højeste på både Kvote 1-kvotient og registreret startløn.",
+    badge: "Fagoverblik: Odontologi · 2026",
+    searchHref: "/#valg?q=odontologi",
+    searchLabel: "Søg Odontologi i søgeværktøjet",
+    match: (p) => /^odontologi|tandlæge/i.test(p.title),
+  },
+  {
+    kind: "fag",
+    slug: "software",
+    shortLabel: "Software & IT",
+    h1: "Software og IT-uddannelser: Adgangskvotienter 2026",
+    seoTitle: "Software og IT-uddannelser: Adgangskvotient 2026",
+    description:
+      "Sammenlign software-, datamatiker- og IT-uddannelser i Danmark med Kvote 1-tal i 2026, startløn, ledighed og Alle optaget-status.",
+    intro:
+      "Bredt overblik over 2026-udbud inden for softwareudvikling, datamatiker, IT-arkitektur og it-sikkerhed med både adgangskvotienter og observeret startløn.",
+    badge: "Fagoverblik: Software & IT · 2026",
+    searchHref: "/#valg?q=software",
+    searchLabel: "Søg Software & IT i søgeværktøjet",
+    match: (p) => /software|datamatiker|it-arkitektur|webudvikling|it-sikkerhed/i.test(p.title),
+  },
+  {
+    kind: "fag",
+    slug: "jordemoder",
+    shortLabel: "Jordemoder",
+    h1: "Jordemoder: Adgangskvotienter 2026 i Danmark",
+    seoTitle: "Jordemoder adgangskvotient 2026 – alle byer",
+    description:
+      "Se alle aktive jordemoderuddannelser i Danmark med Kvote 1-kvotienter i 2026, standby, startløn og 1.-års frafald.",
+    intro:
+      "Sammenlign alle aktive 2026-udbud af jordemoderuddannelsen (sommer- og vinterstart) på tværs af København, Esbjerg og Aalborg.",
+    badge: "Fagoverblik: Jordemoder · 2026",
+    searchHref: "/#valg?q=jordemoder",
+    searchLabel: "Søg Jordemoder i søgeværktøjet",
+    match: (p) => /jordemoder/i.test(p.title),
+  },
+  {
+    kind: "fag",
+    slug: "maskinmester",
+    shortLabel: "Maskinmester",
+    h1: "Maskinmester: Optag, startløn og ledighed 2026",
+    seoTitle: "Maskinmester: Optag, løn og ledighed 2026",
+    description:
+      "Overblik over maskinmesteruddannelsen i hele landet med optagelsesstatus i 2026 samt observeret startløn, ledighed og frafald.",
+    intro:
+      "Maskinmesteruddannelsen optager uden for det traditionelle kvotesystem og kombinerer lav ledighed med høj observeret startløn i UFM Uddannelseszoom.",
+    badge: "Fagoverblik: Maskinmester · 2026",
+    searchHref: "/#valg?q=maskinmester",
+    searchLabel: "Søg Maskinmester i søgeværktøjet",
+    match: (p) => /maskinmester/i.test(p.title),
   },
 ];
 
@@ -601,6 +704,8 @@ function getActiveEnrichedPrograms(): EnrichedHubProgram[] {
       if (admission.kind !== "matched") return null;
       const title = String(program.udbud_titel || "");
       const standby = admission.record.standby_raw ? String(admission.record.standby_raw).trim() : "";
+      const kotNr = String(program.kot_nr || "");
+      const outcomes = resolveUddannelseszoomOutcomes(getUddannelseszoomByKot(kotNr));
       return {
         program,
         slug: createProgramSlug(program),
@@ -608,11 +713,16 @@ function getActiveEnrichedPrograms(): EnrichedHubProgram[] {
         cleanTitle: stripStudyStart(title),
         institution: admission2026Institution(program),
         city: extractProgramCity(title),
-        kotNr: String(program.kot_nr || ""),
+        kotNr,
         kvLabel: admission2026Label(admission),
         threshold: admission2026Threshold(admission),
         standbyRaw: standby && standby !== "-" && standby !== "–" ? standby : null,
         kvote1Raw: admission.record.kvote1_raw,
+        payNyudd: outcomes?.payNyudd ?? null,
+        pay10Aar: outcomes?.pay10Aar ?? null,
+        unempNyuddPct: outcomes?.unempNyuddPct ?? null,
+        afbrudPct: outcomes?.afbrudPct ?? null,
+        outcomeIsKandidat: outcomes?.outcomeIsKandidat ?? false,
       };
     })
     .filter((item): item is EnrichedHubProgram => item !== null);
@@ -647,6 +757,11 @@ export function getHubPageData(kind: HubKind, slug: string): HubPageData | null 
   ).length;
   const lowestThreshold = numericThresholds.length > 0 ? Math.min(...numericThresholds) : null;
   const highestThreshold = numericThresholds.length > 0 ? Math.max(...numericThresholds) : null;
+  const numericPays = items
+    .map((item) => item.payNyudd)
+    .filter((val): val is number => val !== null);
+  const lowestPay = numericPays.length > 0 ? Math.min(...numericPays) : null;
+  const highestPay = numericPays.length > 0 ? Math.max(...numericPays) : null;
 
   const rangeSentence =
     lowestThreshold !== null && highestThreshold !== null
@@ -660,6 +775,17 @@ export function getHubPageData(kind: HubKind, slug: string): HubPageData | null 
       question: `Hvor mange uddannelser indgår i oversigten "${config.shortLabel}"?`,
       answer: `Oversigten viser ${items.length} matchede 2026-udbud (${numericThresholds.length} med numerisk Kvote 1-kvotient og ${allAdmitted} med Alle optaget). ${rangeSentence}`,
     },
+    ...(numericPays.length > 0 && lowestPay !== null && highestPay !== null
+      ? [
+          {
+            question: `Hvad er startlønnen for uddannelser i "${config.shortLabel}"?`,
+            answer:
+              lowestPay === highestPay
+                ? `For ${numericPays.length} matchede udbud i UFM Uddannelseszoom (juni 2026) er den registrerede median-startløn ${formatDkk(lowestPay)} inkl. pension.`
+                : `Blandt ${numericPays.length} matchede udbud i UFM Uddannelseszoom (juni 2026) spænder den observerede median-startløn fra ${formatDkk(lowestPay)} til ${formatDkk(highestPay)} pr. måned inkl. pension (inkl. kandidatoverbygning, hvor markeret).`,
+          },
+        ]
+      : []),
     {
       question: "Er adgangskvotienterne fra 2026 en garanti for optagelse?",
       answer:
@@ -689,6 +815,9 @@ export function getHubPageData(kind: HubKind, slug: string): HubPageData | null 
       allAdmitted,
       lowestThreshold,
       highestThreshold,
+      payCount: numericPays.length,
+      lowestPay,
+      highestPay,
     },
     faqs,
     siblingHubs,

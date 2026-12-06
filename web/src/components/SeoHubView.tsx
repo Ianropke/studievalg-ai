@@ -3,6 +3,7 @@ import Link from "next/link";
 import { Header } from "@/components/Header";
 import { DATA_STATUS } from "@/lib/dataStatus";
 import type { HubKind, HubPageData } from "@/lib/seoHubs";
+import { formatDkk, formatPct } from "@/lib/uddannelseszoom";
 
 const KIND_LABELS: Record<HubKind, string> = {
   snit: "Efter snit",
@@ -136,7 +137,7 @@ export function SeoHubView({ data }: { data: HubPageData }) {
               Uddannelser i oversigten ({items.length})
             </h2>
             <span className="text-[11px] text-[#545D71]">
-              Historiske Kvote 1-tal fra 2026 · klik for udvikling 2019–2026
+              KOT 2026 + Uddannelseszoom (UFM/DST) · klik for 2019–2026 historik
             </span>
           </div>
           <div className="divide-y divide-[#E7E9EF]">
@@ -158,6 +159,35 @@ export function SeoHubView({ data }: { data: HubPageData }) {
                   >
                     {item.cleanTitle}
                   </Link>
+                  {(item.payNyudd !== null || item.unempNyuddPct !== null || item.afbrudPct !== null) && (
+                    <div className="flex flex-wrap gap-x-3 gap-y-1 text-[11px] text-[#545D71] pt-0.5">
+                      {item.payNyudd !== null && (
+                        <span>
+                          Startløn:{" "}
+                          <strong className="font-mono-data text-[#12172B]">
+                            {formatDkk(item.payNyudd)}
+                          </strong>
+                          {item.outcomeIsKandidat ? " (kand.)" : ""}
+                        </span>
+                      )}
+                      {item.unempNyuddPct !== null && (
+                        <span>
+                          Ledighed:{" "}
+                          <strong className="font-mono-data text-[#12172B]">
+                            {formatPct(item.unempNyuddPct)}
+                          </strong>
+                        </span>
+                      )}
+                      {item.afbrudPct !== null && (
+                        <span>
+                          1.-års frafald:{" "}
+                          <strong className="font-mono-data text-[#12172B]">
+                            {formatPct(item.afbrudPct)}
+                          </strong>
+                        </span>
+                      )}
+                    </div>
+                  )}
                 </div>
                 <div className="flex items-center justify-between sm:justify-end gap-4 shrink-0">
                   <div className="text-left sm:text-right">

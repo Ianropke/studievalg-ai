@@ -20,7 +20,13 @@ export async function generateStaticParams() {
 
 export default async function ListPage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
-  if (["top-10-hoejest-loennede-uddannelser", "top-10-laveste-ledighed", "top-20-bedste-samlede-match"].includes(slug)) {
+  if (slug === "top-10-hoejest-loennede-uddannelser") {
+    redirect("/lister/hoejest-loen-efter-uddannelse");
+  }
+  if (slug === "top-10-laveste-ledighed") {
+    redirect("/lister/lavest-ledighed-uddannelser");
+  }
+  if (slug === "top-20-bedste-samlede-match") {
     redirect("/evidens");
   }
   const listData = getListData(slug);
@@ -65,6 +71,24 @@ export default async function ListPage({ params }: { params: Promise<{ slug: str
     ]
   };
 
+  const faqJsonLd = config.readerQuestions?.length
+    ? {
+        "@context": "https://schema.org",
+        "@type": "FAQPage",
+        mainEntity: config.readerQuestions.map((item) => ({
+          "@type": "Question",
+          name: item.question,
+          acceptedAnswer: { "@type": "Answer", text: item.answer },
+        })),
+      }
+    : null;
+
+  const introBoxHeading = slug.includes("ai-")
+    ? "MODELBASERET EVIDENS & METODE"
+    : config.dataKind === "observed_register"
+      ? "OBSERVEREDE REGISTERTAL (UFM / DST)"
+      : "DATASTATUS & BEGRÆNSNINGER";
+
   return (
     <div className="min-h-screen bg-[#F7F8FA] text-[#12172B] antialiased">
       {/* Schema.org Injection */}
@@ -76,6 +100,12 @@ export default async function ListPage({ params }: { params: Promise<{ slug: str
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbJsonLd) }}
       />
+      {faqJsonLd && (
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(faqJsonLd) }}
+        />
+      )}
 
       <Header />
 
@@ -114,7 +144,7 @@ export default async function ListPage({ params }: { params: Promise<{ slug: str
         <div className="bg-[#EFF6FF] border border-[#2563EB]/20 p-5 rounded-xl space-y-1.5">
           <div className="flex items-center gap-2 text-xs font-bold text-[#1D4ED8]">
             <span className="w-2 h-2 rounded-full bg-[#2563EB]"></span>
-            <span>{slug.includes("ai-") ? "MODELBASERET EVIDENS & METODE" : "DATASTATUS & BEGRÆNSNINGER"}</span>
+            <span>{introBoxHeading}</span>
           </div>
           <p className="text-xs text-[#12172B] leading-relaxed">
             {config.introHedge}
@@ -128,7 +158,7 @@ export default async function ListPage({ params }: { params: Promise<{ slug: str
 
         {/* Numbered List of Programs */}
         <div className="space-y-4">
-          {items.map(({ program, rank, valueDisplay }) => {
+          {items.map(({ program, rank, valueDisplay, secondaryLabel }) => {
             const progSlug = createProgramSlug(program);
             const inst = admission2026Institution(program);
             const city = extractProgramCity(program.udbud_titel);
@@ -162,10 +192,15 @@ export default async function ListPage({ params }: { params: Promise<{ slug: str
                       {program.udbud_titel}
                     </Link>
 
-                    <div className="flex items-center gap-3 text-xs text-[#545D71] pt-1">
+                    <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-[#545D71] pt-1">
                       <span>Kvote 1 (2026): <strong className="font-mono-data text-[#12172B]">{kv}</strong></span>
                       {slug.includes("ai-") && <><span>•</span><span>AI-modelestimat: <strong className="font-mono-data text-[#0B7A57]">ca. {roundAiScore(rob)}/100</strong></span></>}
                     </div>
+                    {secondaryLabel && (
+                      <p className="text-[11px] text-[#545D71] leading-relaxed">
+                        {secondaryLabel}
+                      </p>
+                    )}
                     {slug.includes("ai-") && <ScoreDisclosure scores={scoreDetails} compact />}
                   </div>
                 </div>

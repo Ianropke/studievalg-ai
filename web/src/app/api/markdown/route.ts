@@ -4,7 +4,8 @@ import { DATA_STATUS } from "@/lib/dataStatus";
 import { BROWSE_COVERAGE } from "@/lib/browseCoverage";
 import { GUIDE_CONFIGS } from "@/lib/guides";
 import { STUDY_NEWS } from "@/lib/studyNews";
-import { getProgramBySlug } from "@/lib/slugs";
+import { getProgramBySlug, createProgramSlug } from "@/lib/slugs";
+import { LIST_CONFIGS, getListData } from "@/lib/lists";
 import { admission2026Institution, admission2026Label, getAdmission2026 } from "@/lib/admissions2026";
 import { buildAdmissionsHistory } from "@/lib/admissionsHistory";
 import { getEnrichedScores } from "@/lib/domainScoring";
@@ -241,6 +242,60 @@ function renderProgramMarkdown(slug: string): string | null {
   return lines.join("\n");
 }
 
+function renderListMarkdown(slug: string): string | null {
+  const listData = getListData(slug);
+  if (!listData) return null;
+
+  const { config, items } = listData;
+  const isModel = slug.includes("ai-");
+  const provenanceLabel = isModel
+    ? `CROSSWALK_OR_MODEL (${DATA_STATUS.scoring.methodologyVersion}, US O*NET 31.0)`
+    : config.dataKind === "observed_register"
+      ? "OBSERVED (UFM Uddannelseszoom juni 2026 + KOT 2026)"
+      : "OBSERVED (KOT 2026)";
+
+  const lines = [
+    `# ${config.title}`,
+    "",
+    `> ${config.description}`,
+    "",
+    `- **Kanonisk URL:** https://uddannelsesindsigt.com/lister/${config.slug}`,
+    `- **Epistemisk status:** ${provenanceLabel}`,
+    `- **Målepunkt:** ${config.metricLabel}`,
+    `- **Metode & forbehold:** ${config.introHedge}`,
+    "",
+    "## Rangering",
+    "",
+  ];
+
+  for (const item of items) {
+    const inst = admission2026Institution(item.program);
+    const kv = admission2026Label(getAdmission2026(item.program));
+    const itemSlug = createProgramSlug(item.program);
+    lines.push(
+      `${item.rank}. **${item.program.udbud_titel}** (${inst}, KOT ${item.program.kot_nr || "–"}) — **${config.metricLabel}: ${item.valueDisplay}** · Kvote 1 (2026): ${kv}${item.secondaryLabel ? ` · ${item.secondaryLabel}` : ""} ([Profil](https://uddannelsesindsigt.com/uddannelse/${itemSlug}))`,
+    );
+  }
+
+  if (config.readerQuestions?.length) {
+    lines.push("", "## Spørgsmål og svar", "");
+    for (const qa of config.readerQuestions) {
+      lines.push(`### ${qa.question}`, "", qa.answer, "");
+    }
+  }
+
+  lines.push(
+    "",
+    "## Andre statistiske toplister",
+    "",
+    ...Object.values(LIST_CONFIGS)
+      .filter((c) => c.slug !== slug)
+      .map((c) => `- [${c.title}](https://uddannelsesindsigt.com/lister/${c.slug})`),
+    "",
+  );
+  return lines.join("\n");
+}
+
 export async function GET(request: NextRequest) {
   const rawPath = (request.nextUrl.searchParams.get("path") || "/").trim();
   const cleanPath = rawPath === "/" ? "/" : rawPath.replace(/\/+$/, "");
@@ -255,6 +310,13 @@ export async function GET(request: NextRequest) {
     const slug = decodeURIComponent(cleanPath.slice("/guides/".length));
     const md = renderGuideSlugMarkdown(slug);
     if (!md) return markdownResponse(`# Ikke fundet\n\nGuiden \`${slug}\` findes ikke.\n`, 404);
+    return markdownResponse(md);
+  }
+
+  if (cleanPath.startsWith("/lister/")) {
+    const slug = decodeURIComponent(cleanPath.slice("/lister/".length));
+    const md = renderListMarkdown(slug);
+    if (!md) return markdownResponse(`# Ikke fundet\n\nListen \`${slug}\` findes ikke.\n`, 404);
     return markdownResponse(md);
   }
 

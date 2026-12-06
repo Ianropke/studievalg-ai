@@ -12,14 +12,18 @@ Aktuel AI-model: 2026.7, opdateret 6. december 2026. O*NET 31.0 er aktiveret for
 - [Single Program JSON](https://uddannelsesindsigt.com/api/v1/programs/10110): Fuldt JSON-opslag pr. 5-cifret KOT-nummer inkl. 2019–2026 historik, Uddannelseszoom 2026 og O*NET-status.
 - [OpenAPI 3.1 Specification](https://uddannelsesindsigt.com/openapi.json): Maskinlæsbar API-kontrakt og skemaer.
 - [RFC 9727 API Catalog](https://uddannelsesindsigt.com/.well-known/api-catalog): Linkset-indeks for agent-opdagelse.
-- **Markdown content negotiation:** Send `Accept: text/markdown` i en GET-forespørgsel mod `/`, `/analyse`, `/evidens`, `/guides`, `/guides/{slug}`, `/om-os` eller `/uddannelse/{slug}` for letvægts Markdown direkte i svaret.
+- **Markdown content negotiation:** Send `Accept: text/markdown` i en GET-forespørgsel mod `/`, `/analyse`, `/evidens`, `/guides`, `/guides/{slug}`, `/lister/{slug}`, `/om-os` eller `/uddannelse/{slug}` for letvægts Markdown direkte i svaret.
 
 ## Vigtige Sider
 
 - [Forside / Matchværktøj](https://uddannelsesindsigt.com/): Interaktivt værktøj til at søge blandt alle 957 aktive 2026-uddannelser ud fra snit, sted og interesser, med valgfrit AI-perspektiv.
 - [AI-analyse](https://uddannelsesindsigt.com/analyse): 11 opdaterede danske og internationale 2026-analyser om AI og arbejdsmarkedet med kilder og forbehold.
 - [Evidens og modelstatus](https://uddannelsesindsigt.com/evidens): Metode, O*NET 31.0-dækning, Uddannelseszoom-kobling, kilderegister (39 kilder) og begrænsninger.
-- [Uddannelsesdatabase](https://uddannelsesindsigt.com/sitemap.xml): Sitemap med 957 aktive 2026-uddannelsessider, 34 tematiske hubs (`/snit/*`, `/universitet/*`, `/by/*`, `/fag/*`), lister og guides.
+- [Uddannelsesdatabase](https://uddannelsesindsigt.com/sitemap.xml): Sitemap med 957 aktive 2026-uddannelsessider, 40 tematiske hubs (`/snit/*`, `/universitet/*`, `/by/*`, `/fag/*`), 8 toplister og guides.
+- [Højest løn efter uddannelse (2026)](https://uddannelsesindsigt.com/lister/hoejest-loen-efter-uddannelse): Top 20 efter observeret startløn i UFM Uddannelseszoom (juni 2026).
+- [Højest løn med lavt snit (2026)](https://uddannelsesindsigt.com/lister/hoejest-loen-med-lavt-snit): Højest startløn blandt uddannelser med `Alle optaget` eller snit <= 7,0.
+- [Lavest dimittendledighed (2026)](https://uddannelsesindsigt.com/lister/lavest-ledighed-uddannelser): Top 20 med lavest observeret ledighed (mindst 30 dimittender).
+- [Højest 1.-års frafald (2026)](https://uddannelsesindsigt.com/lister/hoejest-frafald-uddannelser): Top 20 efter registreret 1.-års frafald i UFM Uddannelseszoom (`n >= 30`).
 - [Sammenlign uddannelser](https://uddannelsesindsigt.com/sammenlign): Side-om-side-sammenligning af Kvote 1, løn, dimittendledighed, frafald, praktik og valgfrit AI-perspektiv.
 - [Guides til studievalg](https://uddannelsesindsigt.com/guides): Praktiske guides om gennemsnit, sammenligning og AI i uddannelsesvalget.
 - [Nyt om studievalg](https://uddannelsesindsigt.com/guides#nyt-om-studievalg): 6 forskningsbaserede artikler med originalkilder (inkl. december 2026 om første job med AI samt løn/ledighed i Uddannelseszoom).

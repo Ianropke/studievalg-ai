@@ -16,7 +16,7 @@ AI model updated: 2026-12-06
 - `GET https://uddannelsesindsigt.com/api/v1/programs/{kot}` — Full programme profile JSON for a 5-digit KOT number (observed 2026 admissions, 2019–2026 history, observed Uddannelseszoom 2026 metrics, optional O*NET 31.0 indicator).
 - `https://uddannelsesindsigt.com/openapi.json` — OpenAPI 3.1 specification.
 - `https://uddannelsesindsigt.com/.well-known/api-catalog` — RFC 9727 `application/linkset+json` catalog.
-- **Markdown negotiation (`Accept: text/markdown`)**: Supported on `/`, `/analyse`, `/evidens`, `/guides`, `/guides/{slug}`, `/om-os`, and `/uddannelse/{slug}` with `Vary: Accept`.
+- **Markdown negotiation (`Accept: text/markdown`)**: Supported on `/`, `/analyse`, `/evidens`, `/guides`, `/guides/{slug}`, `/lister/{slug}`, `/om-os`, and `/uddannelse/{slug}` with `Vary: Accept`.
 
 ## What the service does
 
@@ -82,7 +82,8 @@ job replacement. Notice that for university Bachelor programmes where Uddannelse
 - Guides: https://uddannelsesindsigt.com/guides
 - Compare: https://uddannelsesindsigt.com/sammenlign
 - About: https://uddannelsesindsigt.com/om-os
-- Thematic hubs: `/snit/*`, `/universitet/*`, `/by/*`, `/fag/*`
+- Thematic hubs (40): `/snit/*`, `/universitet/*`, `/by/*`, `/fag/*`
+- Observed & model toplists: `/lister/hoejest-loen-efter-uddannelse`, `/lister/hoejest-loen-med-lavt-snit`, `/lister/lavest-ledighed-uddannelser`, `/lister/hoejest-frafald-uddannelser`, `/lister/top-10-mest-ai-robuste-uddannelser`, `/lister/top-10-stoerste-ai-omstilling`, `/lister/top-10-svaereste-adgangskvotienter`, `/lister/top-10-letteste-adgangskvotienter`
 - Sitemap: https://uddannelsesindsigt.com/sitemap.xml
 - Machine-readable API: https://uddannelsesindsigt.com/api/v1/programs
 - Legacy raw catalogue: https://uddannelsesindsigt.com/data/all_programs_catalog.json

@@ -8,6 +8,9 @@ const KEY_ROUTES = [
   "/guides",
   "/guides/ai-og-uddannelsesvalg",
   "/lister/top-10-mest-ai-robuste-uddannelser",
+  "/lister/hoejest-loen-efter-uddannelse",
+  "/lister/hoejest-loen-med-lavt-snit",
+  "/fag/medicin",
   "/sammenlign",
   "/uddannelse/10234-bioteknologi-frederiksberg-c-studiestart-sommerstart",
 ];
@@ -79,7 +82,7 @@ test.describe("Tilgængelighed, responsive flader og discovery", () => {
 
   test("forside og centrale undersider har ingen vandret mobil-overflow", async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 });
-    for (const route of ["/", "/analyse", "/evidens", "/sammenlign"]) {
+    for (const route of ["/", "/analyse", "/evidens", "/sammenlign", "/lister/hoejest-loen-efter-uddannelse", "/fag/medicin"]) {
       await page.goto(route);
       const overflow = await page.evaluate(
         () => document.documentElement.scrollWidth > document.documentElement.clientWidth,
@@ -267,5 +270,18 @@ test.describe("Tilgængelighed, responsive flader og discovery", () => {
       headers: { Accept: "text/html,text/markdown" },
     });
     expect(htmlFallback.headers()["content-type"]).toContain("text/html");
+
+    const mdList = await request.get("/lister/hoejest-loen-efter-uddannelse", {
+      headers: { Accept: "text/markdown" },
+    });
+    expect(mdList.status()).toBe(200);
+    expect(mdList.headers()["content-type"]).toContain("text/markdown");
+    expect(await mdList.text()).toContain("OBSERVED (UFM Uddannelseszoom");
+
+    const legacyRedirect = await request.get("/lister/top-10-hoejest-loennede-uddannelser", {
+      maxRedirects: 0,
+    });
+    expect([307, 308]).toContain(legacyRedirect.status());
+    expect(legacyRedirect.headers()["location"]).toContain("/lister/hoejest-loen-efter-uddannelse");
   });
 });

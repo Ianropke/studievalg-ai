@@ -89,9 +89,34 @@ export function Footer() {
               <li><Link href="/fag/medicin" className="hover:text-[#12172B] hover:underline">Medicin</Link></li>
               <li><Link href="/fag/jura" className="hover:text-[#12172B] hover:underline">Jura</Link></li>
               <li><Link href="/fag/datalogi" className="hover:text-[#12172B] hover:underline">Datalogi</Link></li>
+              <li><Link href="/fag/software" className="hover:text-[#12172B] hover:underline">Software &amp; IT</Link></li>
+              <li><Link href="/fag/oekonomi" className="hover:text-[#12172B] hover:underline">Økonomi &amp; Polit</Link></li>
+              <li><Link href="/fag/statskundskab" className="hover:text-[#12172B] hover:underline">Statskundskab</Link></li>
+              <li><Link href="/fag/maskinmester" className="hover:text-[#12172B] hover:underline">Maskinmester</Link></li>
               <li><Link href="/fag/sygeplejerske" className="hover:text-[#12172B] hover:underline">Sygeplejerske</Link></li>
               <li><Link href="/fag/paedagog" className="hover:text-[#12172B] hover:underline">Pædagog</Link></li>
             </ul>
+          </div>
+        </div>
+
+        <div className="pt-6 border-t border-[#E7E9EF] space-y-2.5 text-xs">
+          <h3 className="font-bold text-[#12172B] uppercase tracking-wider text-[11px]">Toplister (2026)</h3>
+          <div className="flex flex-wrap gap-x-5 gap-y-2 text-[#545D71]">
+            <Link href="/lister/hoejest-loen-efter-uddannelse" className="hover:text-[#12172B] hover:underline">
+              Højest løn efter uddannelse
+            </Link>
+            <Link href="/lister/hoejest-loen-med-lavt-snit" className="hover:text-[#12172B] hover:underline">
+              Højest løn med lavt snit
+            </Link>
+            <Link href="/lister/lavest-ledighed-uddannelser" className="hover:text-[#12172B] hover:underline">
+              Lavest dimittendledighed
+            </Link>
+            <Link href="/lister/hoejest-frafald-uddannelser" className="hover:text-[#12172B] hover:underline">
+              Højest 1.-års frafald
+            </Link>
+            <Link href="/lister/top-10-mest-ai-robuste-uddannelser" className="hover:text-[#12172B] hover:underline">
+              Mest AI-robuste uddannelser
+            </Link>
           </div>
         </div>
 

@@ -10,6 +10,7 @@ import type { CatalogProgramItem } from "../lib/slugUtils";
 import { getAllPrograms } from "../lib/slugs";
 import { getUddannelseszoomByKot } from "../lib/uddannelseszoom";
 import { ALL_HUB_PATHS, getHubPageData } from "../lib/seoHubs";
+import { LIST_CONFIGS, getListData } from "../lib/lists";
 
 const active = browsePrograms;
 assert.equal(active.length, 957);
@@ -110,8 +111,8 @@ assert.match(medFaqs[3].answer, /48\.600 kr\./);
 
 console.log("SEO helpers, 957 title/meta lengths, 2019–2026 historical trend, Uddannelseszoom & FAQ verified");
 
-// Verify all 34 SEO hubs (snit, universitet, by, fag)
-assert.equal(ALL_HUB_PATHS.length, 34);
+// Verify all 40 SEO hubs (snit, universitet, by, fag)
+assert.equal(ALL_HUB_PATHS.length, 40);
 for (const { kind, slug } of ALL_HUB_PATHS) {
   const data = getHubPageData(kind, slug);
   assert.notEqual(data, null, `Hub missing: ${kind}/${slug}`);
@@ -132,4 +133,49 @@ for (const { kind, slug } of ALL_HUB_PATHS) {
     `Hub searchHref must use fragment: ${data!.config.searchHref}`,
   );
 }
-console.log("All 34 SEO hubs verified (non-empty, titles <= 60, descriptions <= 155, fragment links)");
+const medicinHub = getHubPageData("fag", "medicin")!;
+assert.match(medicinHub.config.seoTitle, /AU/);
+assert.match(medicinHub.config.seoTitle, /SDU/);
+const alleOptagetHub = getHubPageData("snit", "alle-optaget")!;
+assert.equal(alleOptagetHub.items.length, 522);
+assert.match(alleOptagetHub.config.seoTitle, /522/);
+console.log("All 40 SEO hubs verified (non-empty, titles <= 60, descriptions <= 155, fragment links)");
+
+// Verify all 8 toplists (including 4 new observed Uddannelseszoom 2026 lists)
+const listSlugs = Object.keys(LIST_CONFIGS);
+assert.equal(listSlugs.length, 8);
+for (const slug of listSlugs) {
+  const res = getListData(slug);
+  assert.notEqual(res, null, `List missing: ${slug}`);
+  assert.equal(res!.items.length >= 10, true, `List has < 10 items (${res!.items.length}): ${slug}`);
+  const fullTitle = `${res!.config.seoTitle || `${res!.config.title} (2026)`} | Uddannelsesindsigt`;
+  assert.equal(fullTitle.length <= 60, true, `List <title> > 60 (${fullTitle.length}): ${fullTitle}`);
+  assert.equal(
+    res!.config.description.length <= 155,
+    true,
+    `List description > 155 (${res!.config.description.length}): ${res!.config.description}`,
+  );
+  for (const item of res!.items) {
+    assert.equal(Number.isFinite(item.numeric), true, `Non-finite metric in ${slug}: ${item.program.udbud_titel}`);
+    if (res!.config.dataKind === "observed_register") {
+      const kv = admission2026Label(getAdmission2026(item.program));
+      assert.equal(/ikke oprettet|ingen optaget/i.test(kv), false, `Excluded status leaked in ${slug}: ${kv}`);
+    }
+  }
+}
+
+for (const observedSlug of [
+  "hoejest-loen-efter-uddannelse",
+  "hoejest-loen-med-lavt-snit",
+  "lavest-ledighed-uddannelser",
+  "hoejest-frafald-uddannelser",
+]) {
+  const data = getListData(observedSlug)!;
+  console.log(`\n=== TOP 5 ${observedSlug} ===`);
+  for (const item of data.items.slice(0, 5)) {
+    console.log(
+      `#${item.rank} | ${item.valueDisplay} | kv=${admission2026Label(getAdmission2026(item.program))} | ${item.program.udbud_titel} (${admission2026Institution(item.program)}) | ${item.secondaryLabel || ""}`,
+    );
+  }
+}
+console.log("\nAll 8 toplists verified.");
