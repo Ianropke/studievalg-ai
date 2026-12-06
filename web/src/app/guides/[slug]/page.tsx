@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Header } from "@/components/Header";
-import { GUIDE_CONFIGS, getGuide } from "@/lib/guides";
+import { GUIDE_CONFIGS, GUIDE_UPDATED_AT, getGuide } from "@/lib/guides";
 import { STUDY_NEWS } from "@/lib/studyNews";
 import { DEFAULT_SOCIAL_IMAGE } from "@/lib/siteMetadata";
 
@@ -20,8 +20,10 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   }
 
   const url = `https://uddannelsesindsigt.com/guides/${guide.slug}`;
+  const fullTitle = `${guide.seoTitle} | Uddannelsesindsigt`;
+  const pageTitle = fullTitle.length <= 62 ? fullTitle : guide.seoTitle;
   return {
-    title: `${guide.seoTitle} | Uddannelsesindsigt`,
+    title: pageTitle,
     description: guide.description,
     alternates: { canonical: url },
     openGraph: {
@@ -53,8 +55,13 @@ export default async function GuidePage({ params }: { params: Promise<{ slug: st
     headline: guide.title,
     description: guide.description,
     mainEntityOfPage: url,
-    author: { "@type": "Organization", name: "Uddannelsesindsigt" },
+    author: {
+      "@type": "Person",
+      name: "Ian Røpke",
+      url: "https://uddannelsesindsigt.com/om-os",
+    },
     publisher: { "@type": "Organization", name: "Uddannelsesindsigt" },
+    dateModified: news ? news.publishedAt : GUIDE_UPDATED_AT,
     inLanguage: "da-DK",
     ...(news && {
       datePublished: news.publishedAt,
@@ -122,9 +129,28 @@ export default async function GuidePage({ params }: { params: Promise<{ slug: st
               {guide.badge}
             </span>
             <h1 className="text-3xl sm:text-4xl font-bold tracking-tight font-display">{guide.title}</h1>
-            {news ? <p className="text-xs text-[#545D71]">Udgivet <time dateTime={news.publishedAt}>{
-              new Intl.DateTimeFormat("da-DK", { dateStyle: "long", timeZone: "UTC" }).format(new Date(news.publishedAt))
-            }</time></p> : null}
+            <p className="text-xs text-[#545D71]">
+              Redaktion:{" "}
+              <Link href="/om-os" className="font-semibold text-[#12172B] hover:underline">
+                Uddannelsesindsigt (Ian Røpke)
+              </Link>{" "}
+              ·{" "}
+              {news ? (
+                <>
+                  Udgivet{" "}
+                  <time dateTime={news.publishedAt}>
+                    {new Intl.DateTimeFormat("da-DK", { dateStyle: "long", timeZone: "UTC" }).format(new Date(news.publishedAt))}
+                  </time>
+                </>
+              ) : (
+                <>
+                  Opdateret{" "}
+                  <time dateTime={GUIDE_UPDATED_AT}>
+                    {new Intl.DateTimeFormat("da-DK", { dateStyle: "long", timeZone: "UTC" }).format(new Date(GUIDE_UPDATED_AT))}
+                  </time>
+                </>
+              )}
+            </p>
             <p className="max-w-3xl text-sm leading-relaxed text-[#545D71]">{guide.intro}</p>
           </header>
 

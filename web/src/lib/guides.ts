@@ -29,7 +29,7 @@ export const GUIDE_CONFIGS: Record<string, GuideConfig> = {
   "hvad-kan-jeg-laese-med-mit-snit": {
     slug: "hvad-kan-jeg-laese-med-mit-snit",
     title: "Hvad kan jeg læse med mit snit?",
-    seoTitle: "Hvad kan jeg læse med mit snit? Historiske adgangskvotienter",
+    seoTitle: "Hvad kan jeg læse med mit snit? (2026)",
     description:
       "Sammenlign dit snit med optaget i 2026 og kontrollér aktuelle adgangskrav hos uddannelsesstedet.",
     badge: "Kvote 1 · optaget i 2026",
@@ -68,7 +68,7 @@ export const GUIDE_CONFIGS: Record<string, GuideConfig> = {
       },
     ],
     primaryCta: {
-      href: "/?gpa=8.0",
+      href: "/#valg?gpa=8.0",
       label: "Find uddannelser med dit snit",
       description: "Åbn matchværktøjet med et eksempel, og indstil derefter dit eget gennemsnit.",
     },
@@ -105,7 +105,7 @@ export const GUIDE_CONFIGS: Record<string, GuideConfig> = {
   "ai-og-uddannelsesvalg": {
     slug: "ai-og-uddannelsesvalg",
     title: "AI og uddannelsesvalg",
-    seoTitle: "AI og uddannelsesvalg: Sådan bruger du AI-robusthed",
+    seoTitle: "AI og uddannelsesvalg: Guide (2026)",
     description:
       "Forstå hvad AI-robusthed betyder, hvad modellen ikke kan forudsige, og hvordan du bruger den sammen med faglig interesse og faktiske uddannelsesoplysninger.",
     badge: "Modelguide med tydelige forbehold",
@@ -162,7 +162,7 @@ export const GUIDE_CONFIGS: Record<string, GuideConfig> = {
       },
     ],
     primaryCta: {
-      href: "/?ai=1",
+      href: "/#valg?ai=1",
       label: "Prøv et AI-fokuseret match",
       description: "Åbn matchværktøjet med AI-modelestimater slået til som et eksplicit valg.",
     },
@@ -199,7 +199,7 @@ export const GUIDE_CONFIGS: Record<string, GuideConfig> = {
   "saadan-sammenligner-du-uddannelser": {
     slug: "saadan-sammenligner-du-uddannelser",
     title: "Sådan sammenligner du uddannelser",
-    seoTitle: "Sammenlign uddannelser: Snit, indhold og AI",
+    seoTitle: "Sammenlign uddannelser: Snit, fag og AI",
     description:
       "En praktisk guide til at sammenligne danske videregående uddannelser på adgangskvotient, fagligt indhold, studiested og et valgfrit AI-perspektiv.",
     badge: "Beslutningsguide i fem trin",

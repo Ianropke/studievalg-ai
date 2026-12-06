@@ -13,6 +13,8 @@ import { normalizeProgramName } from "@/lib/programName";
 import { aiBand, roundAiScore } from "@/lib/aiPresentation";
 import { admission2026Institution, admission2026Label, getAdmission2026 } from "@/lib/admissions2026";
 import { ProgramDetailActions } from "@/components/ProgramDetailActions";
+import { buildProgramMetaDescription, buildProgramSeoTitle } from "@/lib/seoHelpers";
+import { buildAdmissionsHistory, buildProgramFaq } from "@/lib/admissionsHistory";
 
 export async function generateStaticParams() {
   const all = getAllPrograms();
@@ -38,20 +40,34 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   const kv = admission2026Label(admission);
   const enriched = getEnrichedScores(title, prog.scores);
   const robust = enriched.ai_resilience;
-  const aiDescription = enriched.ranking_eligible.ai
-    ? `${aiBand(robust)} AI-robusthed i et opgavebaseret O*NET 31.0-modelestimat.`
-    : "Vi har endnu ikke et AI-estimat for denne uddannelse.";
+  const aiEligible = enriched.ranking_eligible.ai;
+  const aiBandLabel = aiBand(robust);
+  const seoTitle = buildProgramSeoTitle({
+    title,
+    institution: inst,
+    kvotientLabel: kv,
+    isArchived,
+  });
+  const seoDescription = buildProgramMetaDescription({
+    title,
+    institution: inst,
+    kvotientLabel: kv,
+    standbyRaw: admission.kind === "matched" ? admission.record.standby_raw : null,
+    isArchived,
+    aiEligible,
+    aiBandLabel,
+  });
 
   return {
-    title: `${title} — adgangskvotient og AI-perspektiv | Uddannelsesindsigt`,
-    description: `${title} ved ${inst}: Kvote 1 ved optaget i 2026: ${kv}. Kontrollér aktuelle adgangstal hos uddannelsesstedet. ${aiDescription}`,
+    title: seoTitle,
+    description: seoDescription,
     ...(isArchived ? { robots: { index: false, follow: true } } : {}),
     alternates: {
       canonical: `https://uddannelsesindsigt.com/uddannelse/${slug}`,
     },
     openGraph: {
-      title: `${title} | Uddannelsesindsigt`,
-      description: `${title} ved ${inst}: Kvote 1 ved optaget i 2026: ${kv}. Kontrollér aktuelle adgangstal hos uddannelsesstedet. ${aiDescription}`,
+      title: seoTitle,
+      description: seoDescription,
       url: `https://uddannelsesindsigt.com/uddannelse/${slug}`,
       siteName: "Uddannelsesindsigt",
       locale: "da_DK",
@@ -72,17 +88,33 @@ export default async function UddannelsePage({ params }: { params: Promise<{ slu
   const title = prog.udbud_titel || "Uddannelse";
   const inst = admission2026Institution(prog);
   const kot = String(prog.kot_nr || "");
-  const kv = admission2026Label(getAdmission2026(prog));
+  const admission = getAdmission2026(prog);
+  const kv = admission2026Label(admission);
 
   const enriched = getEnrichedScores(title, prog.scores);
   const robustScore = enriched.ai_resilience;
   const aiEligible = enriched.ranking_eligible.ai;
   const roundedRobustScore = roundAiScore(robustScore);
-  const isArchived = getAdmission2026(prog).kind !== "matched";
-  const relatedPrograms = getAllPrograms()
-    .filter((program) => getAdmission2026(program).kind === "matched" && String(program.kot_nr) !== kot && program.udbud_titel && normalizeProgramName(program.udbud_titel) === normalizeProgramName(title))
+  const isArchived = admission.kind !== "matched";
+  const history = buildAdmissionsHistory(prog, admission);
+  const allActiveRelated = getAllPrograms()
+    .filter((program) => getAdmission2026(program).kind === "matched" && String(program.kot_nr) !== kot && program.udbud_titel && normalizeProgramName(program.udbud_titel) === normalizeProgramName(title));
+  const relatedPrograms = allActiveRelated
     .map((program) => ({ program, slug: createProgramSlug(program) }))
     .slice(0, 4);
+  const programFaqs = !isArchived
+    ? buildProgramFaq({
+        title,
+        institution: inst,
+        kvotientLabel: kv,
+        history,
+        relatedCount: allActiveRelated.length,
+        relatedInstitutions: allActiveRelated.map((item) => admission2026Institution(item)),
+        aiEligible,
+        aiBandLabel: aiBand(robustScore),
+        roundedAiScore: roundedRobustScore,
+      })
+    : [];
 
   // Schema.org Structured Data
   const jsonLd = {
@@ -128,6 +160,21 @@ export default async function UddannelsePage({ params }: { params: Promise<{ slu
     ]
   };
 
+  const faqJsonLd = programFaqs.length > 0
+    ? {
+        "@context": "https://schema.org",
+        "@type": "FAQPage",
+        "mainEntity": programFaqs.map((item) => ({
+          "@type": "Question",
+          "name": item.question,
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": item.answer,
+          },
+        })),
+      }
+    : null;
+
   return (
     <div className="min-h-screen bg-[#F7F8FA] text-[#12172B] antialiased">
       {/* Schema.org Injection */}
@@ -139,6 +186,12 @@ export default async function UddannelsePage({ params }: { params: Promise<{ slu
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbJsonLd) }}
       />
+      {faqJsonLd && (
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(faqJsonLd) }}
+        />
+      )}
 
       <Header />
 
@@ -229,6 +282,53 @@ export default async function UddannelsePage({ params }: { params: Promise<{ slu
             </div>
           </div>
 
+          {!isArchived && history.points.length > 0 && (
+            <section aria-labelledby="history-heading" className="bg-[#F7F8FA] p-5 rounded-xl border border-[#E7E9EF] space-y-4">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                <div>
+                  <h3 id="history-heading" className="text-xs font-bold text-[#12172B] uppercase tracking-wider">
+                    Udvikling i adgangskvotient (2019–2026)
+                  </h3>
+                  {history.deltaLabel && (
+                    <p className="text-xs text-[#545D71] mt-1">{history.deltaLabel}</p>
+                  )}
+                </div>
+                {history.standby2026 && (
+                  <span className="inline-flex w-fit items-center rounded-full border border-[#D8DBE4] bg-white px-3 py-1 text-[11px] font-semibold text-[#12172B]">
+                    Standby i 2026: {history.standby2026}
+                  </span>
+                )}
+              </div>
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                {history.points.map((pt) => {
+                  const pct = pt.numeric !== null ? Math.min(100, Math.max(8, Math.round((pt.numeric / 12) * 100))) : 0;
+                  return (
+                    <div key={pt.year} className="rounded-lg border border-[#E7E9EF] bg-white p-3 space-y-2">
+                      <div className="flex items-center justify-between text-[11px] text-[#545D71]">
+                        <span className="font-bold text-[#12172B]">{pt.year}</span>
+                        <span>{pt.year === 2026 ? "KOT 2026" : "Historik"}</span>
+                      </div>
+                      <div className="font-mono-data text-base font-bold text-[#12172B]">{pt.label}</div>
+                      {pt.numeric !== null ? (
+                        <div className="h-1.5 w-full rounded-full bg-[#E7E9EF] overflow-hidden" aria-hidden="true">
+                          <div
+                            className={`h-full rounded-full ${pt.year === 2026 ? "bg-[#0F9D6E]" : "bg-[#2563EB]/70"}`}
+                            style={{ width: `${pct}%` }}
+                          />
+                        </div>
+                      ) : (
+                        <span className="block text-[10px] text-[#545D71]">Uden talgrænse</span>
+                      )}
+                    </div>
+                  );
+                })}
+              </div>
+              <p className="text-[11px] leading-relaxed text-[#545D71]">
+                2026-tallet stammer fra den officielle KOT-opgørelse (inkl. standby, hvis oplyst). Tidligere år (2019–2025) stammer fra katalogets historiske arkiv. Historiske kvotienter er ikke en garanti for fremtidigt optag.
+              </p>
+            </section>
+          )}
+
           {/* RAG Evidence & Method Explanation */}
           <div className="space-y-4 pt-4 border-t border-[#E7E9EF]">
             <h3 className="text-base font-bold text-[#12172B]">Sådan skal du læse tallene</h3>
@@ -282,6 +382,22 @@ export default async function UddannelsePage({ params }: { params: Promise<{ slu
                 ))}
             </div>
           </div>
+
+          {programFaqs.length > 0 && (
+            <section aria-labelledby="program-faq-heading" className="pt-6 border-t border-[#E7E9EF] space-y-3">
+              <h3 id="program-faq-heading" className="text-base font-bold text-[#12172B]">Ofte stillede spørgsmål</h3>
+              <div className="space-y-2.5">
+                {programFaqs.map((item) => (
+                  <details key={item.question} className="rounded-xl border border-[#E7E9EF] bg-[#F7F8FA] p-4">
+                    <summary className="cursor-pointer list-none text-xs font-bold text-[#12172B] focus:outline-none focus:ring-2 focus:ring-[#2563EB] rounded">
+                      {item.question}
+                    </summary>
+                    <p className="mt-2.5 text-xs leading-relaxed text-[#545D71]">{item.answer}</p>
+                  </details>
+                ))}
+              </div>
+            </section>
+          )}
 
           {/* Call to Action Button */}
           <div className="pt-6 border-t border-[#E7E9EF] text-center">

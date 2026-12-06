@@ -72,7 +72,7 @@ export default function EvidensPage() {
         <div className="space-y-3 text-center max-w-3xl mx-auto">
           <span className="px-3 py-1 rounded-full text-xs font-semibold bg-[#E3F6EE] text-[#0B7A57] border border-[#0F9D6E]/20">Sådan regner vi</span>
           <h1 className="text-4xl font-bold tracking-tight text-[#12172B] font-display">Bag om dine scorer</h1>
-          <p className="text-sm text-[#545D71] leading-relaxed">Her kan du se, hvor tallene kommer fra, og hvordan vi regner dem ud — helt uden fagsprog.</p>
+          <p className="text-sm text-[#545D71] leading-relaxed">Her kan du se, hvor tallene kommer fra, og hvordan vi regner dem ud — med alle metoder og begreber forklaret åbent.</p>
         </div>
         <section className="bg-[#FFFFFF] border border-[#E7E9EF] rounded-xl p-8 card-shadow space-y-6">
           <div className="border-b border-[#E7E9EF] pb-4">

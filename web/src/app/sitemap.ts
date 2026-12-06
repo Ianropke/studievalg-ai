@@ -4,6 +4,7 @@ import { getAdmission2026 } from "@/lib/admissions2026";
 import { LIST_CONFIGS } from "@/lib/lists";
 import { DATA_STATUS } from "@/lib/dataStatus";
 import { GUIDE_CONFIGS, GUIDE_UPDATED_AT } from "@/lib/guides";
+import { ALL_HUB_PATHS } from "@/lib/seoHubs";
 
 import { STUDY_NEWS } from "@/lib/studyNews";
 
@@ -40,6 +41,13 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const newsUrls = STUDY_NEWS.map(({ slug, publishedAt }) => ({
     url: `${baseUrl}/guides/${slug}`,
     lastModified: publishedAt,
+  }));
+
+  const hubUrls = ALL_HUB_PATHS.map((hub) => ({
+    url: `${baseUrl}${hub.href}`,
+    lastModified: DATA_LAST_MODIFIED,
+    changeFrequency: "weekly" as const,
+    priority: 0.85,
   }));
 
   const mainUrls = [
@@ -81,5 +89,5 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     },
   ];
 
-  return [...mainUrls, ...guideUrls, ...newsUrls, ...listUrls, ...programUrls];
+  return [...mainUrls, ...hubUrls, ...guideUrls, ...newsUrls, ...listUrls, ...programUrls];
 }

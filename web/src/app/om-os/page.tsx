@@ -31,6 +31,16 @@ export default function AboutPage() {
     "url": "https://uddannelsesindsigt.com/om-os",
     "description":
       "Uddannelsesindsigts datakilder, metode, begrænsninger og ansvar.",
+    "mainEntity": {
+      "@type": "EducationalOrganization",
+      "name": "Uddannelsesindsigt Danmark",
+      "url": "https://uddannelsesindsigt.com",
+      "founder": {
+        "@type": "Person",
+        "name": "Ian Røpke"
+      },
+      "sameAs": ["https://github.com/Ianropke/studievalg-ai"]
+    },
     "isPartOf": {
       "@type": "WebSite",
       "name": "Uddannelsesindsigt",
@@ -119,6 +129,56 @@ export default function AboutPage() {
             <li>Modelestimater må ikke læses som observerede udfald for den enkelte studerende.</li>
             <li>Optagelsesdata ændrer sig fra år til år og bør kontrolleres hos de officielle kilder.</li>
             <li>Personlig studievejledning er stadig vigtig ved konkrete uddannelsesvalg.</li>
+          </ul>
+        </section>
+
+        <section className="space-y-3">
+          <h2 className="text-xl font-bold">Hvem står bag Uddannelsesindsigt?</h2>
+          <p className="leading-relaxed text-[#545D71]">
+            Uddannelsesindsigt er udviklet og vedligeholdt af <strong className="text-[#12172B]">Ian Røpke</strong> som et
+            uafhængigt, reklamefrit dansk beslutningsstøtteværktøj. Platformen modtager ingen betaling fra
+            uddannelsesinstitutioner eller kommercielle partnere, og placeringer i søgningen kan ikke købes.
+          </p>
+          <p className="leading-relaxed text-[#545D71]">
+            Hele kodebasen, datagrundlaget og metodeændringer ligger åbent tilgængeligt på{" "}
+            <a
+              href="https://github.com/Ianropke/studievalg-ai"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="font-semibold text-[#2563EB] hover:underline"
+            >
+              GitHub (Ianropke/studievalg-ai) ↗
+            </a>
+            .
+          </p>
+        </section>
+
+        <section className="space-y-3">
+          <h2 className="text-xl font-bold">Redaktionelle principper, opdateringer og fejlretning</h2>
+          <ul className="list-disc space-y-2 pl-5 leading-relaxed text-[#545D71]">
+            <li>
+              <strong className="text-[#12172B]">Kildeverifikation:</strong> Optagelsestal vises kun for uddannelser, hvor
+              KOT-nummer og uddannelsesnavn matcher den officielle KOT 2026-opgørelse (senest opdateret{" "}
+              {DATA_STATUS.catalogue.admissionsUpdatedAt}).
+            </li>
+            <li>
+              <strong className="text-[#12172B]">Gennemsigtig modelstatus:</strong> AI-perspektivet bygger på{" "}
+              {DATA_STATUS.scoring.source} (version {DATA_STATUS.scoring.methodologyVersion}, gennemgået{" "}
+              {DATA_STATUS.methodologyReviewedAt}). Uddannelser uden dokumenteret kobling udelukkes fra AI-rangering.
+            </li>
+            <li>
+              <strong className="text-[#12172B]">Fejlretning og forslag:</strong> Finder du en fejl i et optagelsestal, et
+              uddannelsesnavn eller en beregning, kan du oprette en sag direkte via{" "}
+              <a
+                href="https://github.com/Ianropke/studievalg-ai/issues"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="font-semibold text-[#2563EB] hover:underline"
+              >
+                GitHub Issues ↗
+              </a>
+              .
+            </li>
           </ul>
         </section>
 

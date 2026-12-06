@@ -1,0 +1,105 @@
+import assert from "node:assert/strict";
+import catalog from "../../public/data/all_programs_catalog.json";
+import { getAdmission2026, admission2026Institution, admission2026Label } from "../lib/admissions2026";
+import { selectBrowsePrograms } from "../lib/browseCatalog";
+import { buildProgramMetaDescription, buildProgramSeoTitle } from "../lib/seoHelpers";
+import { buildAdmissionsHistory, buildProgramFaq } from "../lib/admissionsHistory";
+import { getEnrichedScores, type RawProgramScores } from "../lib/domainScoring";
+import { aiBand, roundAiScore } from "../lib/aiPresentation";
+import type { CatalogProgramItem } from "../lib/slugUtils";
+import { ALL_HUB_PATHS, getHubPageData } from "../lib/seoHubs";
+
+const active = selectBrowsePrograms(catalog as unknown as CatalogProgramItem[]);
+assert.equal(active.length, 879);
+
+for (const prog of active) {
+  const title = String(prog.udbud_titel || "");
+  const inst = admission2026Institution(prog);
+  const admission = getAdmission2026(prog);
+  const kv = admission2026Label(admission);
+  const enriched = getEnrichedScores(title, prog.scores as RawProgramScores);
+  const seoTitle = buildProgramSeoTitle({
+    title,
+    institution: inst,
+    kvotientLabel: kv,
+    isArchived: false,
+  });
+  const seoDesc = buildProgramMetaDescription({
+    title,
+    institution: inst,
+    kvotientLabel: kv,
+    standbyRaw: admission.kind === "matched" ? admission.record.standby_raw : null,
+    isArchived: false,
+    aiEligible: enriched.ranking_eligible.ai,
+    aiBandLabel: aiBand(enriched.ai_resilience),
+  });
+
+  assert.equal(seoTitle.length <= 60, true, `Title > 60 (${seoTitle.length}): ${seoTitle}`);
+  assert.equal(seoDesc.length <= 155, true, `Desc > 155 (${seoDesc.length}): ${seoDesc}`);
+  assert.equal(seoDesc.includes("2026"), true, `Desc missing 2026: ${seoDesc}`);
+  assert.equal(seoDesc.includes("Vi har endnu ikke et AI-estimat"), false, `Negative AI text leaked: ${seoDesc}`);
+}
+
+// Check archived description contract (e.g., 10318)
+const archived = (catalog as unknown as CatalogProgramItem[]).find((p) => p.kot_nr === "10318")!;
+const archivedDesc = buildProgramMetaDescription({
+  title: String(archived.udbud_titel),
+  institution: admission2026Institution(archived),
+  kvotientLabel: admission2026Label(getAdmission2026(archived)),
+  isArchived: true,
+  aiEligible: false,
+});
+assert.match(archivedDesc, /2026.*Adgangstal mangler/i);
+
+// Check KOT 10234 historical trend & FAQ
+const biotech = active.find((p) => p.kot_nr === "10234")!;
+const biotechAdm = getAdmission2026(biotech);
+const history = buildAdmissionsHistory(biotech, biotechAdm);
+assert.deepEqual(
+  history.points.map((p) => p.year),
+  [2019, 2024, 2025, 2026],
+);
+assert.equal(history.standby2026, "6,0");
+assert.equal(history.deltaFrom2025, -0.9);
+
+const enrichedBiotech = getEnrichedScores(String(biotech.udbud_titel), biotech.scores as RawProgramScores);
+const faqs = buildProgramFaq({
+  title: String(biotech.udbud_titel),
+  institution: admission2026Institution(biotech),
+  kvotientLabel: admission2026Label(biotechAdm),
+  history,
+  relatedCount: 0,
+  relatedInstitutions: [],
+  aiEligible: enrichedBiotech.ranking_eligible.ai,
+  aiBandLabel: aiBand(enrichedBiotech.ai_resilience),
+  roundedAiScore: roundAiScore(enrichedBiotech.ai_resilience),
+});
+assert.equal(faqs.length, 3);
+assert.match(faqs[0].answer, /7,2/);
+assert.match(faqs[0].answer, /6,0/);
+
+console.log("SEO helpers, 879 title/meta lengths, historical trend & FAQ verified");
+
+// Verify all 34 SEO hubs (snit, universitet, by, fag)
+assert.equal(ALL_HUB_PATHS.length, 34);
+for (const { kind, slug } of ALL_HUB_PATHS) {
+  const data = getHubPageData(kind, slug);
+  assert.notEqual(data, null, `Hub missing: ${kind}/${slug}`);
+  assert.equal(data!.items.length > 0, true, `Hub empty: ${kind}/${slug}`);
+  assert.equal(
+    data!.config.seoTitle.length <= 60,
+    true,
+    `Hub seoTitle > 60 (${data!.config.seoTitle.length}): ${data!.config.seoTitle}`,
+  );
+  assert.equal(
+    data!.config.description.length <= 155,
+    true,
+    `Hub description > 155 (${data!.config.description.length}): ${data!.config.description}`,
+  );
+  assert.equal(
+    data!.config.searchHref.startsWith("/#valg?"),
+    true,
+    `Hub searchHref must use fragment: ${data!.config.searchHref}`,
+  );
+}
+console.log("All 34 SEO hubs verified (non-empty, titles <= 60, descriptions <= 155, fragment links)");

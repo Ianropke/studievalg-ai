@@ -78,7 +78,11 @@ export default function RootLayout({
     "name": "Uddannelsesindsigt Danmark",
     "url": "https://uddannelsesindsigt.com",
     "description": "Uafhængig pædagogisk beslutningsstøtte og datadrevet studievejledning for videregående uddannelser i Danmark.",
-    "sameAs": [],
+    "founder": {
+      "@type": "Person",
+      "name": "Ian Røpke"
+    },
+    "sameAs": ["https://github.com/Ianropke/studievalg-ai"],
     "provider": {
       "@type": "Organization",
       "name": "Uddannelsesindsigt Danmark"

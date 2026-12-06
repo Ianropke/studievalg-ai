@@ -47,6 +47,54 @@ export function Footer() {
           </div>
         </div>
 
+        {/* Hub Directory: Internal SEO Links */}
+        <div className="pt-8 border-t border-[#E7E9EF] grid grid-cols-2 md:grid-cols-4 gap-6 text-xs">
+          <div className="space-y-2.5">
+            <h3 className="font-bold text-[#12172B] uppercase tracking-wider text-[11px]">Uddannelser efter snit</h3>
+            <ul className="space-y-1.5 text-[#545D71]">
+              <li><Link href="/snit/alle-optaget" className="hover:text-[#12172B] hover:underline">Alle optaget (2026)</Link></li>
+              <li><Link href="/snit/6" className="hover:text-[#12172B] hover:underline">Snit omkring 6</Link></li>
+              <li><Link href="/snit/7" className="hover:text-[#12172B] hover:underline">Snit omkring 7</Link></li>
+              <li><Link href="/snit/8" className="hover:text-[#12172B] hover:underline">Snit omkring 8</Link></li>
+              <li><Link href="/snit/9" className="hover:text-[#12172B] hover:underline">Snit omkring 9</Link></li>
+              <li><Link href="/snit/over-10" className="hover:text-[#12172B] hover:underline">Snit over 10</Link></li>
+            </ul>
+          </div>
+          <div className="space-y-2.5">
+            <h3 className="font-bold text-[#12172B] uppercase tracking-wider text-[11px]">Universiteter (2026)</h3>
+            <ul className="space-y-1.5 text-[#545D71]">
+              <li><Link href="/universitet/ku" className="hover:text-[#12172B] hover:underline">Københavns Universitet (KU)</Link></li>
+              <li><Link href="/universitet/au" className="hover:text-[#12172B] hover:underline">Aarhus Universitet (AU)</Link></li>
+              <li><Link href="/universitet/sdu" className="hover:text-[#12172B] hover:underline">Syddansk Universitet (SDU)</Link></li>
+              <li><Link href="/universitet/aau" className="hover:text-[#12172B] hover:underline">Aalborg Universitet (AAU)</Link></li>
+              <li><Link href="/universitet/cbs" className="hover:text-[#12172B] hover:underline">CBS</Link></li>
+              <li><Link href="/universitet/dtu" className="hover:text-[#12172B] hover:underline">DTU</Link></li>
+            </ul>
+          </div>
+          <div className="space-y-2.5">
+            <h3 className="font-bold text-[#12172B] uppercase tracking-wider text-[11px]">Studiebyer</h3>
+            <ul className="space-y-1.5 text-[#545D71]">
+              <li><Link href="/by/koebenhavn" className="hover:text-[#12172B] hover:underline">København &amp; Frederiksberg</Link></li>
+              <li><Link href="/by/aarhus" className="hover:text-[#12172B] hover:underline">Aarhus</Link></li>
+              <li><Link href="/by/odense" className="hover:text-[#12172B] hover:underline">Odense</Link></li>
+              <li><Link href="/by/aalborg" className="hover:text-[#12172B] hover:underline">Aalborg</Link></li>
+              <li><Link href="/by/esbjerg" className="hover:text-[#12172B] hover:underline">Esbjerg</Link></li>
+              <li><Link href="/by/roskilde" className="hover:text-[#12172B] hover:underline">Roskilde</Link></li>
+            </ul>
+          </div>
+          <div className="space-y-2.5">
+            <h3 className="font-bold text-[#12172B] uppercase tracking-wider text-[11px]">Populære fag</h3>
+            <ul className="space-y-1.5 text-[#545D71]">
+              <li><Link href="/fag/psykologi" className="hover:text-[#12172B] hover:underline">Psykologi</Link></li>
+              <li><Link href="/fag/medicin" className="hover:text-[#12172B] hover:underline">Medicin</Link></li>
+              <li><Link href="/fag/jura" className="hover:text-[#12172B] hover:underline">Jura</Link></li>
+              <li><Link href="/fag/datalogi" className="hover:text-[#12172B] hover:underline">Datalogi</Link></li>
+              <li><Link href="/fag/sygeplejerske" className="hover:text-[#12172B] hover:underline">Sygeplejerske</Link></li>
+              <li><Link href="/fag/paedagog" className="hover:text-[#12172B] hover:underline">Pædagog</Link></li>
+            </ul>
+          </div>
+        </div>
+
         {/* Middle Navigation & Datakilder */}
         <div className="pt-8 border-t border-[#E7E9EF] grid grid-cols-1 sm:grid-cols-2 gap-8 text-xs">
           <div className="space-y-3">
