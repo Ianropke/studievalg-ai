@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import Image from "next/image";
 import { Header } from "@/components/Header";
 import { GUIDE_CONFIGS } from "@/lib/guides";
 import { STUDY_NEWS } from "@/lib/studyNews";
@@ -36,16 +37,28 @@ export default function GuidesPage() {
           <span className="font-medium text-[#12172B]">Guides</span>
         </nav>
 
-        <section className="max-w-3xl space-y-4">
-          <span className="inline-flex rounded-full border border-[#0F9D6E]/20 bg-[#E3F6EE] px-3 py-1 text-xs font-bold text-[#0B7A57]">
-            Praktisk hjælp til dit studievalg
-          </span>
-          <h1 className="text-3xl sm:text-4xl font-bold tracking-tight font-display">
-            Guides til at vælge uddannelse
-          </h1>
-          <p className="text-sm leading-relaxed text-[#545D71]">
-            Gå fra brede spørgsmål til konkrete muligheder. Guiderne bruger ældre katalogtal og tydeligt markerede modelindikatorer og viser, hvornår du bør kontrollere oplysninger hos uddannelsesstedet eller en studievejleder.
-          </p>
+        <section className="grid grid-cols-1 md:grid-cols-12 gap-6 items-center">
+          <div className="md:col-span-7 space-y-4">
+            <span className="inline-flex rounded-full border border-[#0F9D6E]/20 bg-[#E3F6EE] px-3 py-1 text-xs font-bold text-[#0B7A57]">
+              Praktisk hjælp til dit studievalg
+            </span>
+            <h1 className="text-3xl sm:text-4xl font-bold tracking-tight font-display">
+              Guides til at vælge uddannelse
+            </h1>
+            <p className="text-sm sm:text-base leading-relaxed text-[#545D71]">
+              Gå fra brede spørgsmål til konkrete muligheder. Guiderne bruger officielle KOT 2026-tal, observerede UFM Uddannelseszoom-udfald og tydeligt markerede modelindikatorer, og viser hvornår du bør tjekke oplysninger hos uddannelsesstedet.
+            </p>
+          </div>
+          <div className="md:col-span-5">
+            <Image
+              src="/images/editorial-guides.png"
+              alt="Skandinavisk redaktionel illustration af studievalg, kompas og videregående uddannelser"
+              width={960}
+              height={540}
+              priority
+              className="w-full h-auto rounded-2xl border border-[#E2E8F0] card-shadow"
+            />
+          </div>
         </section>
 
         <section aria-labelledby="guide-heading" className="space-y-4">

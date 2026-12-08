@@ -470,17 +470,53 @@ export default function Dashboard() {
     <div className="min-h-screen bg-[#F7F8FA] text-[#12172B] antialiased">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(websiteJsonLd) }} />
       <Header />
-      <main id="main-content" tabIndex={-1} className={`max-w-5xl mx-auto px-6 py-10 space-y-10 ${selectedForComparison.length > 0 ? "pb-32" : ""}`}>
-        <section className="overflow-hidden rounded-[2rem] bg-[#E3F6EE] px-6 py-9 text-center sm:px-10 sm:py-12">
-          <p className="text-xs font-bold uppercase tracking-[0.16em] text-[#0B7A57]">Dit næste kapitel starter her</p>
-          <h1 className="mx-auto mt-4 max-w-2xl text-4xl font-bold tracking-tight leading-[1.08] font-display sm:text-6xl">Hvilken uddannelse<br /> <span className="text-[#0B7A57]">er noget for dig?</span></h1>
-          <p className="mx-auto mt-5 max-w-lg text-base leading-relaxed text-[#39594F]">Find nye muligheder. Sammenlign dine favoritter.<br className="hidden sm:block" /> Og bliv klogere på, hvad du har lyst til.</p>
-          <button type="button" onClick={() => document.getElementById("uddannelsessoegning")?.scrollIntoView({ behavior: "smooth", block: "start" })} className="mt-6 inline-flex min-h-11 items-center rounded-full bg-[#12172B] px-6 py-3 text-sm font-bold text-white transition hover:bg-[#243E35] focus:outline-none focus:ring-2 focus:ring-[#2563EB] focus:ring-offset-2">Find din retning ↓</button>
-          <p className="mt-5 text-xs text-[#39594F]">{BROWSE_COVERAGE.programmeCount.toLocaleString("da-DK")} uddannelsestilbud at gå på opdagelse i · Ingen konto nødvendig</p>
-        </section>
+      <main id="main-content" tabIndex={-1} className={`max-w-6xl mx-auto px-6 py-8 sm:py-10 space-y-10 ${selectedForComparison.length > 0 ? "pb-32" : ""}`}>
+        {/* Stitch Scandinavian Editorial Hero + Quick-Start Search Card */}
+        <section className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+          <div className="lg:col-span-5 flex flex-col gap-5 pt-1">
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="inline-flex items-center px-3 py-1 rounded-full bg-[#EEF4FF] text-[#163B8C] font-mono-data text-[11px] font-semibold">
+                {BROWSE_COVERAGE.programmeCount.toLocaleString("da-DK")} KOT 2026-udbud
+              </span>
+              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#E7F7F1] text-[#065F43] font-mono-data text-[11px] font-semibold border border-[#0F9D6E]/20">
+                <span className="w-1.5 h-1.5 rounded-full bg-[#0F9D6E]" aria-hidden="true"></span>
+                <span>731 Uddannelseszoom-registertal</span>
+              </span>
+              <span className="inline-flex items-center px-3 py-1 rounded-full bg-[#F1F3F7] text-[#4A5268] text-[11px] font-semibold border border-[#E2E8F0]">
+                Valgfrit AI-perspektiv
+              </span>
+            </div>
 
-        <section id="uddannelsessoegning" aria-labelledby="search-heading" className="scroll-mt-40 bg-white border border-[#E7E9EF] rounded-2xl p-5 sm:p-7 card-shadow space-y-5 max-w-3xl mx-auto">
-          <div><h2 id="search-heading" className="text-xl font-bold font-display">Hvad er du nysgerrig på?</h2><p className="mt-1 text-sm text-[#545D71]">Start med et fag, et drømmejob eller noget, du interesserer dig for.</p></div>
+            <h1 className="text-4xl sm:text-5xl font-bold tracking-tight leading-[1.06] text-[#12172B] font-display">
+              Hvilken uddannelse <span className="text-[#1D4ED8]">er noget for dig?</span>
+            </h1>
+
+            <p className="text-base leading-relaxed text-[#4A5268] max-w-lg">
+              Find nye muligheder, sammenlign dine favoritter, og udforsk officielle adgangs- og løntal fra KOT 2026 og UFM Uddannelseszoom — helt uden konto.
+            </p>
+
+            <div className="flex flex-wrap items-center gap-x-5 gap-y-2 text-xs text-[#4A5268] pt-1">
+              <span className="inline-flex items-center gap-1.5 font-medium">
+                <span className="w-2 h-2 rounded-full bg-[#0F9D6E]" aria-hidden="true"></span>
+                Observerede UFM/DST-tal
+              </span>
+              <span className="inline-flex items-center gap-1.5 font-medium">
+                <span className="w-2 h-2 rounded-full bg-[#2563EB]" aria-hidden="true"></span>
+                Ingen konto eller reklamer
+              </span>
+            </div>
+          </div>
+
+          <section id="uddannelsessoegning" aria-labelledby="search-heading" className="lg:col-span-7 scroll-mt-40 bg-white border border-[#E2E8F0] rounded-2xl p-5 sm:p-7 card-shadow space-y-5 w-full">
+            <div className="flex items-start justify-between gap-3">
+              <div>
+                <h2 id="search-heading" className="text-xl font-bold font-display text-[#12172B]">Hvad er du nysgerrig på?</h2>
+                <p className="mt-1 text-xs sm:text-sm text-[#545D71]">Start med et fag, et drømmejob eller noget, du interesserer dig for.</p>
+              </div>
+              <span className="hidden sm:inline-flex font-mono-data text-[11px] text-[#4A5268] bg-[#F1F3F7] px-2.5 py-1 rounded-md border border-[#E2E8F0] shrink-0">
+                KOT 2026
+              </span>
+            </div>
           <div className="relative">
             <div className="absolute inset-y-0 left-3 pl-1 flex items-center pointer-events-none"><SearchIcon /></div>
             <input type="text" maxLength={120} value={searchQuery} onChange={(e) => { setSearchQuery(e.target.value); setVisibleCount(10); }} aria-label="Søg efter uddannelse eller erhverv" placeholder="Fx psykologi, læge eller software" className="w-full min-h-14 bg-[#F7F8FA] border border-[#D8DBE4] rounded-lg pl-9 pr-4 py-3 text-base text-[#12172B] placeholder-[#667085] focus:outline-none focus:ring-2 focus:ring-[#2563EB] focus:border-[#2563EB]" />
@@ -549,9 +585,107 @@ export default function Dashboard() {
               })}</ul>}
             </div>}
           </div>
+          </section>
         </section>
 
-        <div className="space-y-4 max-w-3xl mx-auto">
+        {/* Observerede registertoplister (Stitch 4-Card Entry Strip) */}
+        <section aria-labelledby="register-toplists-heading" className="space-y-4">
+          <div className="flex flex-wrap items-end justify-between gap-3">
+            <div>
+              <h2 id="register-toplists-heading" className="text-xl sm:text-2xl font-bold font-display text-[#12172B]">
+                Observerede registertoplister
+              </h2>
+              <p className="text-xs sm:text-sm text-[#4A5268]">
+                Udforsk officielle mønstre fra KOT 2026 og UFM Uddannelseszoom (juni 2026).
+              </p>
+            </div>
+            <Link href="/guides#lists-heading" className="text-xs font-bold text-[#1D4ED8] hover:underline">
+              Se alle toplister →
+            </Link>
+          </div>
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
+            {[
+              {
+                href: "/lister/hoejest-loen-efter-uddannelse",
+                badge: "Registertal",
+                badgeStyle: "bg-[#E7F7F1] text-[#065F43]",
+                dot: true,
+                highlight: false,
+                title: "Højest startløn",
+                desc: "Nyuddannede med højeste observerede månedsløn.",
+                stat: "57.600 kr.",
+                statColor: "text-[#12172B]",
+                unit: "/ md. top",
+              },
+              {
+                href: "/lister/hoejest-loen-med-lavt-snit",
+                badge: "Kvote 1 <= 7,0",
+                badgeStyle: "bg-[#EEF4FF] text-[#163B8C]",
+                dot: false,
+                highlight: true,
+                title: "Højest løn med lavt snit",
+                desc: "Stærk startløn med Alle optaget eller snit højst 7,0.",
+                stat: "48.950 kr.",
+                statColor: "text-[#1D4ED8]",
+                unit: "/ md. top",
+              },
+              {
+                href: "/lister/lavest-ledighed-uddannelser",
+                badge: "Registertal",
+                badgeStyle: "bg-[#E7F7F1] text-[#065F43]",
+                dot: true,
+                highlight: false,
+                title: "Lavest ledighed",
+                desc: "Uddannelser med lavest dimittendledighed (n >= 30).",
+                stat: "0–1%",
+                statColor: "text-[#12172B]",
+                unit: "ledighed",
+              },
+              {
+                href: "/lister/hoejest-frafald-uddannelser",
+                badge: "KOT 2026 + UFM",
+                badgeStyle: "bg-[#F1F3F7] text-[#4A5268]",
+                dot: false,
+                highlight: false,
+                title: "Højest 1.-års frafald",
+                desc: "Se hvor studiestarten kræver ekstra opmærksomhed.",
+                stat: "Op til 50%",
+                statColor: "text-[#12172B]",
+                unit: "1.-års frafald",
+              },
+            ].map((card) => (
+              <Link
+                key={card.href}
+                href={card.href}
+                className={`group rounded-2xl bg-white p-4 sm:p-5 card-shadow flex flex-col justify-between gap-4 transition hover:-translate-y-0.5 ${
+                  card.highlight
+                    ? "border-2 border-[#2563EB]/45 hover:border-[#2563EB]"
+                    : "border border-[#E2E8F0] hover:border-[#2563EB]/45"
+                }`}
+              >
+                <div className="space-y-2.5">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold ${card.badgeStyle}`}>
+                      {card.dot && <span className="w-1.5 h-1.5 rounded-full bg-[#0F9D6E]" aria-hidden="true"></span>}
+                      <span>{card.badge}</span>
+                    </span>
+                    <span className="text-xs text-[#4A5268] group-hover:text-[#1D4ED8]" aria-hidden="true">↗</span>
+                  </div>
+                  <div className="font-display font-bold text-base text-[#12172B] group-hover:text-[#1D4ED8] transition">
+                    {card.title}
+                  </div>
+                  <p className="text-xs text-[#4A5268] leading-relaxed">{card.desc}</p>
+                </div>
+                <div className="pt-3 border-t border-[#E2E8F0] flex items-baseline justify-between gap-2 font-mono-data">
+                  <span className={`text-lg font-bold ${card.statColor}`}>{card.stat}</span>
+                  <span className="text-[11px] text-[#4A5268]">{card.unit}</span>
+                </div>
+              </Link>
+            ))}
+          </div>
+        </section>
+
+        <div className="space-y-4 max-w-4xl mx-auto">
           <div className="flex justify-between items-center border-b border-[#E7E9EF] pb-3">
             <div>
               <h2 className="text-xl font-bold text-[#12172B] font-display">Uddannelser at undersøge</h2>

@@ -1,4 +1,5 @@
 import Link from "next/link";
+import Image from "next/image";
 import { Header } from "@/components/Header";
 import {
   AI_RESEARCH_INSIGHTS,
@@ -44,17 +45,29 @@ export default function AIInsightsPage() {
       <Header />
 
       <main id="main-content" tabIndex={-1} className="mx-auto max-w-5xl space-y-10 px-5 py-10 sm:px-6">
-        <header className="mx-auto max-w-3xl space-y-4 text-center">
-          <span className="inline-flex rounded-full border border-[#2563EB]/20 bg-[#E7EEFE] px-3 py-1 text-xs font-semibold text-[#1D4ED8]">
-            Seneste tilføjelse · {AI_RESEARCH_UPDATED_AT}
-          </span>
-          <h1 className="font-display text-4xl font-bold tracking-tight text-[#12172B]">
-            AI-analyse til dit uddannelsesvalg
-          </h1>
-          <p className="text-sm leading-relaxed text-[#545D71]">
-            Hvad ved vi faktisk om AI og arbejde — og hvad betyder det for dig? Her får du nye tal med
-            kilde, geografi og forbehold, så du kan stille bedre spørgsmål uden at lade én prognose vælge for dig.
-          </p>
+        <header className="grid grid-cols-1 md:grid-cols-12 gap-6 items-center">
+          <div className="md:col-span-7 space-y-4">
+            <span className="inline-flex rounded-full border border-[#2563EB]/20 bg-[#E7EEFE] px-3 py-1 text-xs font-semibold text-[#1D4ED8]">
+              Seneste tilføjelse · {AI_RESEARCH_UPDATED_AT}
+            </span>
+            <h1 className="font-display text-3xl sm:text-4xl font-bold tracking-tight text-[#12172B]">
+              AI-analyse til dit uddannelsesvalg
+            </h1>
+            <p className="text-sm sm:text-base leading-relaxed text-[#545D71]">
+              Hvad ved vi faktisk om AI og arbejde — og hvad betyder det for dig? Her får du nye tal med
+              kilde, geografi og forbehold, så du kan stille bedre spørgsmål uden at lade én prognose vælge for dig.
+            </p>
+          </div>
+          <div className="md:col-span-5">
+            <Image
+              src="/images/editorial-analyse.png"
+              alt="Skandinavisk redaktionel illustration af menneskelig dømmekraft og digitale værktøjer i arbejdet"
+              width={960}
+              height={540}
+              priority
+              className="w-full h-auto rounded-2xl border border-[#E2E8F0] card-shadow"
+            />
+          </div>
         </header>
 
         <section aria-labelledby="short-answer-heading" className="rounded-2xl border border-[#12172B] bg-[#12172B] p-6 text-white sm:p-8">

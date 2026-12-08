@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import { LIST_CONFIGS } from "@/lib/lists";
-import { DEFAULT_SOCIAL_IMAGE } from "@/lib/siteMetadata";
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const { slug } = await params;
@@ -11,6 +10,14 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
       title: "Statistisk Liste | Uddannelsesindsigt",
     };
   }
+
+  const ogImageUrl = `https://uddannelsesindsigt.com/lister/${slug}/opengraph-image`;
+  const ogImage = {
+    url: ogImageUrl,
+    width: 1200,
+    height: 630,
+    alt: config.title,
+  };
 
   return {
     title: `${config.seoTitle || `${config.title} (2026)`} | Uddannelsesindsigt`,
@@ -25,7 +32,13 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
       siteName: "Uddannelsesindsigt",
       locale: "da_DK",
       type: "website",
-      images: [DEFAULT_SOCIAL_IMAGE],
+      images: [ogImage],
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: config.seoTitle || config.title,
+      description: config.description,
+      images: [ogImageUrl],
     },
   };
 }

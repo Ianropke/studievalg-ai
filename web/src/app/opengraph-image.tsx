@@ -43,16 +43,16 @@ export default function OpenGraphImage() {
         </div>
 
         <div style={{ display: "flex", flexDirection: "column", maxWidth: 940 }}>
-          <span style={{ fontSize: 66, lineHeight: 1.05, fontWeight: 800, letterSpacing: -2 }}>
-            Find uddannelse efter snit og AI
+          <span style={{ fontSize: 64, lineHeight: 1.05, fontWeight: 800, letterSpacing: -2 }}>
+            Find uddannelse efter snit og løn
           </span>
           <span style={{ marginTop: 26, fontSize: 25, lineHeight: 1.4, color: "#E6EEF7" }}>
-            Sammenlign danske uddannelser med ældre katalogtal og tydeligt markerede modelestimater.
+            Officielle KOT 2026-adgangstal, observeret løn og ledighed fra UFM/DST samt valgfrit AI-perspektiv.
           </span>
         </div>
 
         <div style={{ display: "flex", gap: 14, fontSize: 18, fontWeight: 700 }}>
-          {['1.413 uddannelser', 'Adgangskvotient', 'Fagligt indhold', 'Valgfrit AI-perspektiv'].map((label) => (
+          {['957 aktive 2026-udbud', '731 Uddannelseszoom-profiler', 'KOT 2026', 'Valgfrit AI-perspektiv'].map((label) => (
             <span key={label} style={{ padding: "10px 16px", borderRadius: 999, background: "rgba(255,255,255,0.14)" }}>
               {label}
             </span>

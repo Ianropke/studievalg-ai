@@ -41,12 +41,23 @@ export interface ProgramItem {
   [key: string]: any;
 }
 
+export interface ListItemDetails {
+  payNyudd?: number | null;
+  pay10Aar?: number | null;
+  unempNyuddPct?: number | null;
+  afbrudPct?: number | null;
+  cohortN?: number | null;
+  outcomeIsKandidat?: boolean;
+  kandidatTitle?: string | null;
+}
+
 export interface ListValueResult {
   display: string;
   numeric: number;
   raw: unknown;
   secondaryLabel?: string;
   tieBreaker?: number;
+  details?: ListItemDetails;
 }
 
 export interface ListConfig {
@@ -225,6 +236,15 @@ export const LIST_CONFIGS: Record<string, ListConfig> = {
           kandidatTitle: outcomes?.kandidatTitle,
           includeUnemp: true,
         }),
+        details: {
+          payNyudd: outcomes?.payNyudd,
+          pay10Aar: outcomes?.pay10Aar,
+          unempNyuddPct: outcomes?.unempNyuddPct,
+          afbrudPct: outcomes?.afbrudPct,
+          cohortN: outcomes?.payNyuddN,
+          outcomeIsKandidat: outcomes?.outcomeIsKandidat,
+          kandidatTitle: outcomes?.kandidatTitle,
+        },
       };
     },
     sortOrder: "desc",
@@ -285,6 +305,15 @@ export const LIST_CONFIGS: Record<string, ListConfig> = {
           kandidatTitle: outcomes?.kandidatTitle,
           includeUnemp: true,
         }),
+        details: {
+          payNyudd: outcomes?.payNyudd,
+          pay10Aar: outcomes?.pay10Aar,
+          unempNyuddPct: outcomes?.unempNyuddPct,
+          afbrudPct: outcomes?.afbrudPct,
+          cohortN: outcomes?.payNyuddN,
+          outcomeIsKandidat: outcomes?.outcomeIsKandidat,
+          kandidatTitle: outcomes?.kandidatTitle,
+        },
       };
     },
     sortOrder: "desc",
@@ -351,6 +380,15 @@ export const LIST_CONFIGS: Record<string, ListConfig> = {
           includePay: true,
           includeCohortN: true,
         }),
+        details: {
+          payNyudd: outcomes?.payNyudd,
+          pay10Aar: outcomes?.pay10Aar,
+          unempNyuddPct: outcomes?.unempNyuddPct,
+          afbrudPct: outcomes?.afbrudPct,
+          cohortN: outcomes?.unempNyuddN,
+          outcomeIsKandidat: outcomes?.outcomeIsKandidat,
+          kandidatTitle: outcomes?.kandidatTitle,
+        },
       };
     },
     sortOrder: "asc",
@@ -411,6 +449,15 @@ export const LIST_CONFIGS: Record<string, ListConfig> = {
           includePay: true,
           includeCohortN: true,
         }),
+        details: {
+          payNyudd: outcomes?.payNyudd,
+          pay10Aar: outcomes?.pay10Aar,
+          unempNyuddPct: outcomes?.unempNyuddPct,
+          afbrudPct: outcomes?.afbrudPct,
+          cohortN: outcomes?.afbrudN,
+          outcomeIsKandidat: outcomes?.outcomeIsKandidat,
+          kandidatTitle: outcomes?.kandidatTitle,
+        },
       };
     },
     sortOrder: "desc",
@@ -453,6 +500,7 @@ export interface ListResultItem {
   valueDisplay: string;
   numeric: number;
   secondaryLabel?: string;
+  details?: ListItemDetails;
 }
 
 function compareListItems(
@@ -493,6 +541,7 @@ export function getListData(slug: string): { config: ListConfig; items: ListResu
       numeric: val.numeric,
       secondaryLabel: val.secondaryLabel,
       tieBreaker: val.tieBreaker ?? 0,
+      details: val.details,
     };
   });
 
@@ -517,6 +566,7 @@ export function getListData(slug: string): { config: ListConfig; items: ListResu
     valueDisplay: item.valueDisplay,
     numeric: item.numeric,
     secondaryLabel: item.secondaryLabel,
+    details: item.details,
   }));
 
   return { config, items };
