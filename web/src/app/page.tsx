@@ -588,8 +588,97 @@ export default function Dashboard() {
           </section>
         </section>
 
-        {/* Observerede registertoplister (Stitch 4-Card Entry Strip) */}
-        <section aria-labelledby="register-toplists-heading" className="space-y-4">
+        <div className="space-y-4 max-w-4xl mx-auto">
+          <div className="flex justify-between items-center border-b border-[#E7E9EF] pb-3">
+            <div>
+              <h2 className="text-xl font-bold text-[#12172B] font-display">Uddannelser at undersøge</h2>
+              <p className="text-xs text-[#545D71]">{deferredSearchQuery.trim() ? "Søgerelevans først · derefter " : "Sorteret: "}{sortDescription}{includeAiModels ? " · med AI-modeldata" : ""}</p>
+            </div>
+            <div className="flex items-center gap-3">
+              <button onClick={() => setShowShareModal(true)} className="inline-flex min-h-11 items-center gap-2 px-3.5 py-1.5 bg-[#12172B] hover:bg-[#1E293B] text-[#FFFFFF] font-bold rounded-xl text-xs transition card-shadow focus:outline-none focus:ring-2 focus:ring-[#2563EB] focus:ring-offset-2"><svg aria-hidden="true" className="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8"><path strokeLinecap="round" strokeLinejoin="round" d="M12 15V3m0 0L8 7m4-4 4 4M5 14v5a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-5" /></svg><span>Del din søgning</span></button>
+              <span className="text-xs text-[#545D71] font-mono-data font-semibold hidden sm:inline">{loading ? "Henter..." : `${matchedPrograms.length} uddannelser i visningen`}</span>
+            </div>
+          </div>
+
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <label htmlFor="result-sort" className="text-xs font-semibold text-[#12172B]">Sortér resultater</label>
+            <select id="result-sort" value={effectiveSort} onChange={(event) => { setSort(event.target.value as ResultSort); setVisibleCount(10); }} className="min-h-11 rounded-lg border border-[#D8DBE4] bg-white px-3 text-sm focus:outline-none focus:ring-2 focus:ring-[#2563EB]">
+              <option value="closest" disabled={gpa === null}>Tættest på dit snit</option>
+              <option value="highest">Højeste kvotient</option>
+              <option value="alphabetical">A–Å</option>
+              {includeAiModels && <option value="ai">AI-robusthed</option>}
+            </select>
+          </div>
+          <button type="button" onClick={() => document.getElementById("om-tallene")?.scrollIntoView({ behavior: "smooth", block: "start" })} className="inline-flex min-h-11 items-center text-xs text-[#545D71] underline underline-offset-4">Om optagelsestal fra 2026</button>
+          {cardMessage && <p role="status" className="text-xs text-[#1D4ED8]">{cardMessage}</p>}
+
+          {loading ? (
+            <div className="bg-[#FFFFFF] border border-[#E7E9EF] rounded-xl p-8 text-center space-y-3 card-shadow animate-pulse">
+              <div className="w-12 h-12 border-4 border-[#0F9D6E] border-t-transparent rounded-full animate-spin mx-auto mb-4"></div>
+              <h3 className="text-base font-bold text-[#12172B]">Indlæser uddannelseskataloget...</h3>
+              <p className="text-xs text-[#545D71]">Finder uddannelser, du kan gå på opdagelse i.</p>
+            </div>
+          ) : topMatches.length > 0 ? (
+            <div className="space-y-4" data-testid="ranked-program-results">
+              <p aria-live="polite" className="text-xs text-[#545D71]">{matchedPrograms.length} uddannelser i visningen. {gpa === null ? "Indtast dit snit for at sammenligne kvotienter." : "Resultaterne opdateres, når du ændrer dine valg."}</p>
+              {sections.map((section) => <section key={section.key} className="space-y-4" aria-label={groupLabels[section.key]}>
+              {showGroups && <div><h3 className="text-sm font-bold text-[#12172B]">{groupLabels[section.key]}</h3></div>}
+              {section.shown.map((prog) => {
+                const slug = createProgramSlug(prog);
+                const selected = selectedForComparison.includes(slug);
+                const saved = savedIds.includes(String(prog.kot_nr));
+                return (
+                  <article key={prog.kot_nr} data-testid="program-card" data-program-id={prog.kot_nr} className="relative border border-[#E7E9EF] bg-[#FFFFFF] rounded-xl p-5 card-shadow hover:border-[#D8DBE4] focus-within:ring-2 focus-within:ring-[#2563EB] transition space-y-4">
+                    <div className="flex flex-col sm:flex-row justify-between items-start gap-4">
+                      <div className="space-y-1 flex-1">
+                        <div className="flex items-center justify-between gap-1.5 text-xs text-[#545D71]">
+                          <div className="flex items-center gap-1.5">
+                            <span>{prog.institution}</span>
+                          </div>
+                          <details className="relative z-10 text-left"><summary aria-label={`Flere handlinger for ${prog.udbud_titel}, KOT ${prog.kot_nr}`} className="flex min-h-11 min-w-11 cursor-pointer items-center justify-center rounded text-xl focus:outline-none focus:ring-2 focus:ring-[#2563EB]">⋯</summary><div className="absolute right-0 z-20 w-44 rounded-lg border border-[#D8DBE4] bg-white p-2 shadow-lg"><button type="button" onClick={() => { const url = `${window.location.origin}/uddannelse/${slug}`; if (!navigator.clipboard?.writeText) { setCardMessage("Linket kunne ikke kopieres. Åbn uddannelsen og kopiér adressen fra browseren."); return; } navigator.clipboard.writeText(url).then(() => setCardMessage(`Link til ${prog.displayTitle} er kopieret.`)).catch(() => setCardMessage("Linket kunne ikke kopieres. Åbn uddannelsen og kopiér adressen fra browseren.")); }} aria-label={`Kopiér link til ${prog.udbud_titel}, KOT ${prog.kot_nr}`} className="min-h-11 w-full rounded px-2 text-left text-xs text-[#1D4ED8] hover:bg-[#EFF6FF] focus:outline-none focus:ring-2 focus:ring-[#2563EB]">Kopiér link til uddannelsen</button></div></details>
+                        </div>
+                        <h3 data-testid="program-title" className="text-xl font-bold text-[#12172B] tracking-tight font-display hover:text-[#2563EB] transition"><Link href={`/uddannelse/${slug}`} className="after:absolute after:inset-0 after:rounded-xl focus:outline-none">{prog.displayTitle}</Link></h3>
+                        {prog.startDetails && <p className="text-xs text-[#545D71]">Studiestart: {prog.startDetails}</p>}
+                        {prog.locationsCount > 1 ? (
+                          <div className="pt-1"><span className="inline-flex items-center gap-1 text-[11px] px-2.5 py-0.5 rounded-md font-medium bg-[#EFF6FF] text-[#2563EB] border border-[#2563EB]/20">Udbydes flere steder</span></div>
+                        ) : null}
+                      </div>
+                      <div className="text-left sm:text-right space-y-1 w-full sm:w-auto border-t sm:border-t-0 border-[#E7E9EF] pt-2 sm:pt-0">
+                        <span className="text-[11px] text-[#667085] block">Kvote 1 ved optaget i 2026</span>
+                        {prog.kvNum !== null ? (
+                          <span className="text-xl font-bold text-[#12172B] font-mono-data">{prog.admissionLabel}</span>
+                        ) : (
+                          <div className="flex sm:flex-col items-start sm:items-end justify-between sm:justify-start gap-1"><span className="text-sm font-semibold text-[#545D71]">{prog.admissionLabel}</span></div>
+                        )}
+                      </div>
+                    </div>
+
+                    {includeAiModels && <AiModelIndicator score={prog.robustScore} eligible={prog.aiEligible} />}
+
+                    <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 text-xs text-[#545D71] pt-1">
+                      {gpa !== null && prog.kvNum !== null && <p className="leading-relaxed flex-1">{`Dit snit ${formatDanishNumber(gpa)} · kvotient ${formatDanishNumber(prog.kvNum)} · ${marginLabel(prog.kvNum, gpa)}`}</p>}
+                    </div>
+                    <div className="relative z-10 flex flex-wrap items-center gap-3 border-t border-[#E7E9EF] pt-2 text-xs">
+                      <label className="flex min-h-11 cursor-pointer items-center gap-2"><input type="checkbox" checked={selected} disabled={!selected && selectedForComparison.length >= 3} onChange={() => toggleComparison(slug)} aria-label={`Sammenlign ${prog.udbud_titel}, KOT ${prog.kot_nr}`} className="h-5 w-5 accent-[#2563EB]" /><span>Sammenlign</span></label>
+                      <button type="button" onClick={() => toggleSaved(String(prog.kot_nr))} aria-pressed={saved} aria-label={`${saved ? "Fjern" : "Gem"} ${prog.udbud_titel}, KOT ${prog.kot_nr} ${saved ? "fra" : "i"} Min liste`} className="min-h-11 rounded px-2 font-semibold text-[#1D4ED8] hover:bg-[#EFF6FF] focus:outline-none focus:ring-2 focus:ring-[#2563EB]">{saved ? "★ Gemt" : "☆ Gem"}</button>
+                    </div>
+                  </article>
+                );
+              })}
+              {showGroups && section.shown.length < section.items.length && <button type="button" onClick={() => { if (section.key !== "all") setSectionLimits((current) => ({ ...current, [section.key]: current[section.key] + 10 })); }} className="min-h-11 rounded-lg border border-[#D8DBE4] bg-white px-4 text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-[#2563EB]">Vis flere: {groupLabels[section.key]} (viser {section.shown.length} af {section.items.length})</button>}
+              </section>)}
+            </div>
+          ) : (
+            <div className="bg-[#FFFFFF] border border-[#E7E9EF] rounded-xl p-8 text-center space-y-3 card-shadow"><h3 className="text-base font-bold text-[#12172B]">Ingen matchende uddannelser fundet</h3><p className="text-xs text-[#545D71]">{includeAiModels ? "Din søgning gav ingen resultater med AI-perspektivet slået til. Slå det fra for at søge i flere uddannelser." : "Prøv at vælge et andet uddannelsessted eller ryd dit søgefelt."}</p><button onClick={() => { setSearchQuery(""); setSelectedUniversity("all"); setIncludeAiModels(false); if (sort === "ai") setSort("closest"); setVisibleCount(10); }} className="min-h-11 px-4 py-2 bg-[#12172B] text-[#FFFFFF] rounded-lg text-xs font-semibold hover:bg-[#545D71] transition focus:outline-none focus:ring-2 focus:ring-[#2563EB] focus:ring-offset-2">Nulstil og vis alle uddannelser</button></div>
+          )}
+
+          {!showGroups && topMatches.length < matchedPrograms.length && (
+            <div className="text-center pt-4"><button onClick={() => setVisibleCount((prev) => prev + 10)} className="px-6 py-2.5 bg-[#FFFFFF] border border-[#D8DBE4] hover:border-[#12172B] text-[#12172B] font-semibold rounded-lg text-xs transition card-shadow focus:outline-none focus:ring-2 focus:ring-[#2563EB] focus:ring-offset-2">Vis flere uddannelser (viser {topMatches.length} af {matchedPrograms.length})</button></div>
+          )}
+        </div>
+
+        {/* Observerede registertoplister (efter søgeresultaterne) */}
+        <section aria-labelledby="register-toplists-heading" className="space-y-4 pt-2">
           <div className="flex flex-wrap items-end justify-between gap-3">
             <div>
               <h2 id="register-toplists-heading" className="text-xl sm:text-2xl font-bold font-display text-[#12172B]">
@@ -684,95 +773,6 @@ export default function Dashboard() {
             ))}
           </div>
         </section>
-
-        <div className="space-y-4 max-w-4xl mx-auto">
-          <div className="flex justify-between items-center border-b border-[#E7E9EF] pb-3">
-            <div>
-              <h2 className="text-xl font-bold text-[#12172B] font-display">Uddannelser at undersøge</h2>
-              <p className="text-xs text-[#545D71]">{deferredSearchQuery.trim() ? "Søgerelevans først · derefter " : "Sorteret: "}{sortDescription}{includeAiModels ? " · med AI-modeldata" : ""}</p>
-            </div>
-            <div className="flex items-center gap-3">
-              <button onClick={() => setShowShareModal(true)} className="inline-flex min-h-11 items-center gap-2 px-3.5 py-1.5 bg-[#12172B] hover:bg-[#1E293B] text-[#FFFFFF] font-bold rounded-xl text-xs transition card-shadow focus:outline-none focus:ring-2 focus:ring-[#2563EB] focus:ring-offset-2"><svg aria-hidden="true" className="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8"><path strokeLinecap="round" strokeLinejoin="round" d="M12 15V3m0 0L8 7m4-4 4 4M5 14v5a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-5" /></svg><span>Del din søgning</span></button>
-              <span className="text-xs text-[#545D71] font-mono-data font-semibold hidden sm:inline">{loading ? "Henter..." : `${matchedPrograms.length} uddannelser i visningen`}</span>
-            </div>
-          </div>
-
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <label htmlFor="result-sort" className="text-xs font-semibold text-[#12172B]">Sortér resultater</label>
-            <select id="result-sort" value={effectiveSort} onChange={(event) => { setSort(event.target.value as ResultSort); setVisibleCount(10); }} className="min-h-11 rounded-lg border border-[#D8DBE4] bg-white px-3 text-sm focus:outline-none focus:ring-2 focus:ring-[#2563EB]">
-              <option value="closest" disabled={gpa === null}>Tættest på dit snit</option>
-              <option value="highest">Højeste kvotient</option>
-              <option value="alphabetical">A–Å</option>
-              {includeAiModels && <option value="ai">AI-robusthed</option>}
-            </select>
-          </div>
-          <button type="button" onClick={() => document.getElementById("om-tallene")?.scrollIntoView({ behavior: "smooth", block: "start" })} className="inline-flex min-h-11 items-center text-xs text-[#545D71] underline underline-offset-4">Om optagelsestal fra 2026</button>
-          {cardMessage && <p role="status" className="text-xs text-[#1D4ED8]">{cardMessage}</p>}
-
-          {loading ? (
-            <div className="bg-[#FFFFFF] border border-[#E7E9EF] rounded-xl p-8 text-center space-y-3 card-shadow animate-pulse">
-              <div className="w-12 h-12 border-4 border-[#0F9D6E] border-t-transparent rounded-full animate-spin mx-auto mb-4"></div>
-              <h3 className="text-base font-bold text-[#12172B]">Indlæser uddannelseskataloget...</h3>
-              <p className="text-xs text-[#545D71]">Finder uddannelser, du kan gå på opdagelse i.</p>
-            </div>
-          ) : topMatches.length > 0 ? (
-            <div className="space-y-4" data-testid="ranked-program-results">
-              <p aria-live="polite" className="text-xs text-[#545D71]">{matchedPrograms.length} uddannelser i visningen. {gpa === null ? "Indtast dit snit for at sammenligne kvotienter." : "Resultaterne opdateres, når du ændrer dine valg."}</p>
-              {sections.map((section) => <section key={section.key} className="space-y-4" aria-label={groupLabels[section.key]}>
-              {showGroups && <div><h3 className="text-sm font-bold text-[#12172B]">{groupLabels[section.key]}</h3></div>}
-              {section.shown.map((prog) => {
-                const slug = createProgramSlug(prog);
-                const selected = selectedForComparison.includes(slug);
-                const saved = savedIds.includes(String(prog.kot_nr));
-                return (
-                  <article key={prog.kot_nr} data-testid="program-card" data-program-id={prog.kot_nr} className="relative border border-[#E7E9EF] bg-[#FFFFFF] rounded-xl p-5 card-shadow hover:border-[#D8DBE4] focus-within:ring-2 focus-within:ring-[#2563EB] transition space-y-4">
-                    <div className="flex flex-col sm:flex-row justify-between items-start gap-4">
-                      <div className="space-y-1 flex-1">
-                        <div className="flex items-center justify-between gap-1.5 text-xs text-[#545D71]">
-                          <div className="flex items-center gap-1.5">
-                            <span>{prog.institution}</span>
-                          </div>
-                          <details className="relative z-10 text-left"><summary aria-label={`Flere handlinger for ${prog.udbud_titel}, KOT ${prog.kot_nr}`} className="flex min-h-11 min-w-11 cursor-pointer items-center justify-center rounded text-xl focus:outline-none focus:ring-2 focus:ring-[#2563EB]">⋯</summary><div className="absolute right-0 z-20 w-44 rounded-lg border border-[#D8DBE4] bg-white p-2 shadow-lg"><button type="button" onClick={() => { const url = `${window.location.origin}/uddannelse/${slug}`; if (!navigator.clipboard?.writeText) { setCardMessage("Linket kunne ikke kopieres. Åbn uddannelsen og kopiér adressen fra browseren."); return; } navigator.clipboard.writeText(url).then(() => setCardMessage(`Link til ${prog.displayTitle} er kopieret.`)).catch(() => setCardMessage("Linket kunne ikke kopieres. Åbn uddannelsen og kopiér adressen fra browseren.")); }} aria-label={`Kopiér link til ${prog.udbud_titel}, KOT ${prog.kot_nr}`} className="min-h-11 w-full rounded px-2 text-left text-xs text-[#1D4ED8] hover:bg-[#EFF6FF] focus:outline-none focus:ring-2 focus:ring-[#2563EB]">Kopiér link til uddannelsen</button></div></details>
-                        </div>
-                        <h3 data-testid="program-title" className="text-xl font-bold text-[#12172B] tracking-tight font-display hover:text-[#2563EB] transition"><Link href={`/uddannelse/${slug}`} className="after:absolute after:inset-0 after:rounded-xl focus:outline-none">{prog.displayTitle}</Link></h3>
-                        {prog.startDetails && <p className="text-xs text-[#545D71]">Studiestart: {prog.startDetails}</p>}
-                        {prog.locationsCount > 1 ? (
-                          <div className="pt-1"><span className="inline-flex items-center gap-1 text-[11px] px-2.5 py-0.5 rounded-md font-medium bg-[#EFF6FF] text-[#2563EB] border border-[#2563EB]/20">Udbydes flere steder</span></div>
-                        ) : null}
-                      </div>
-                      <div className="text-left sm:text-right space-y-1 w-full sm:w-auto border-t sm:border-t-0 border-[#E7E9EF] pt-2 sm:pt-0">
-                        <span className="text-[11px] text-[#667085] block">Kvote 1 ved optaget i 2026</span>
-                        {prog.kvNum !== null ? (
-                          <span className="text-xl font-bold text-[#12172B] font-mono-data">{prog.admissionLabel}</span>
-                        ) : (
-                          <div className="flex sm:flex-col items-start sm:items-end justify-between sm:justify-start gap-1"><span className="text-sm font-semibold text-[#545D71]">{prog.admissionLabel}</span></div>
-                        )}
-                      </div>
-                    </div>
-
-                    {includeAiModels && <AiModelIndicator score={prog.robustScore} eligible={prog.aiEligible} />}
-
-                    <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 text-xs text-[#545D71] pt-1">
-                      {gpa !== null && prog.kvNum !== null && <p className="leading-relaxed flex-1">{`Dit snit ${formatDanishNumber(gpa)} · kvotient ${formatDanishNumber(prog.kvNum)} · ${marginLabel(prog.kvNum, gpa)}`}</p>}
-                    </div>
-                    <div className="relative z-10 flex flex-wrap items-center gap-3 border-t border-[#E7E9EF] pt-2 text-xs">
-                      <label className="flex min-h-11 cursor-pointer items-center gap-2"><input type="checkbox" checked={selected} disabled={!selected && selectedForComparison.length >= 3} onChange={() => toggleComparison(slug)} aria-label={`Sammenlign ${prog.udbud_titel}, KOT ${prog.kot_nr}`} className="h-5 w-5 accent-[#2563EB]" /><span>Sammenlign</span></label>
-                      <button type="button" onClick={() => toggleSaved(String(prog.kot_nr))} aria-pressed={saved} aria-label={`${saved ? "Fjern" : "Gem"} ${prog.udbud_titel}, KOT ${prog.kot_nr} ${saved ? "fra" : "i"} Min liste`} className="min-h-11 rounded px-2 font-semibold text-[#1D4ED8] hover:bg-[#EFF6FF] focus:outline-none focus:ring-2 focus:ring-[#2563EB]">{saved ? "★ Gemt" : "☆ Gem"}</button>
-                    </div>
-                  </article>
-                );
-              })}
-              {showGroups && section.shown.length < section.items.length && <button type="button" onClick={() => { if (section.key !== "all") setSectionLimits((current) => ({ ...current, [section.key]: current[section.key] + 10 })); }} className="min-h-11 rounded-lg border border-[#D8DBE4] bg-white px-4 text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-[#2563EB]">Vis flere: {groupLabels[section.key]} (viser {section.shown.length} af {section.items.length})</button>}
-              </section>)}
-            </div>
-          ) : (
-            <div className="bg-[#FFFFFF] border border-[#E7E9EF] rounded-xl p-8 text-center space-y-3 card-shadow"><h3 className="text-base font-bold text-[#12172B]">Ingen matchende uddannelser fundet</h3><p className="text-xs text-[#545D71]">{includeAiModels ? "Din søgning gav ingen resultater med AI-perspektivet slået til. Slå det fra for at søge i flere uddannelser." : "Prøv at vælge et andet uddannelsessted eller ryd dit søgefelt."}</p><button onClick={() => { setSearchQuery(""); setSelectedUniversity("all"); setIncludeAiModels(false); if (sort === "ai") setSort("closest"); setVisibleCount(10); }} className="min-h-11 px-4 py-2 bg-[#12172B] text-[#FFFFFF] rounded-lg text-xs font-semibold hover:bg-[#545D71] transition focus:outline-none focus:ring-2 focus:ring-[#2563EB] focus:ring-offset-2">Nulstil og vis alle uddannelser</button></div>
-          )}
-
-          {!showGroups && topMatches.length < matchedPrograms.length && (
-            <div className="text-center pt-4"><button onClick={() => setVisibleCount((prev) => prev + 10)} className="px-6 py-2.5 bg-[#FFFFFF] border border-[#D8DBE4] hover:border-[#12172B] text-[#12172B] font-semibold rounded-lg text-xs transition card-shadow focus:outline-none focus:ring-2 focus:ring-[#2563EB] focus:ring-offset-2">Vis flere uddannelser (viser {topMatches.length} af {matchedPrograms.length})</button></div>
-          )}
-        </div>
 
         <section data-testid="guide-links" aria-labelledby="guide-links-heading" className="rounded-2xl border border-[#D8DBE4] bg-[#FFFFFF] p-6 sm:p-8 card-shadow space-y-5">
           <div className="max-w-2xl"><p className="text-[11px] font-bold uppercase tracking-wider text-[#0B7A57]">Gå et niveau dybere</p><h2 id="guide-links-heading" className="mt-1 text-xl font-bold font-display">Guides til dit næste valg</h2><p className="mt-2 text-xs leading-relaxed text-[#545D71]">Få styr på dit snit, bliv klogere på AI, og find ud af, hvad du skal kigge efter.</p></div>
