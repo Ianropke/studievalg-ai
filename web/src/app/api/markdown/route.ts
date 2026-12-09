@@ -15,6 +15,14 @@ import evidenceRegistry from "@/data/evidence_knowledge_base.json";
 
 export const runtime = "nodejs";
 
+function safeDecodeSegment(raw: string): string | null {
+  try {
+    return decodeURIComponent(raw);
+  } catch {
+    return null;
+  }
+}
+
 function markdownResponse(body: string, status = 200) {
   return new NextResponse(body, {
     status,
@@ -307,21 +315,24 @@ export async function GET(request: NextRequest) {
   if (cleanPath === "/om-os") return markdownResponse(renderOmOsMarkdown());
 
   if (cleanPath.startsWith("/guides/")) {
-    const slug = decodeURIComponent(cleanPath.slice("/guides/".length));
+    const slug = safeDecodeSegment(cleanPath.slice("/guides/".length));
+    if (slug === null) return markdownResponse("# Ugyldig sti\n\nStien kunne ikke afkodes.\n", 400);
     const md = renderGuideSlugMarkdown(slug);
     if (!md) return markdownResponse(`# Ikke fundet\n\nGuiden \`${slug}\` findes ikke.\n`, 404);
     return markdownResponse(md);
   }
 
   if (cleanPath.startsWith("/lister/")) {
-    const slug = decodeURIComponent(cleanPath.slice("/lister/".length));
+    const slug = safeDecodeSegment(cleanPath.slice("/lister/".length));
+    if (slug === null) return markdownResponse("# Ugyldig sti\n\nStien kunne ikke afkodes.\n", 400);
     const md = renderListMarkdown(slug);
     if (!md) return markdownResponse(`# Ikke fundet\n\nListen \`${slug}\` findes ikke.\n`, 404);
     return markdownResponse(md);
   }
 
   if (cleanPath.startsWith("/uddannelse/")) {
-    const slug = decodeURIComponent(cleanPath.slice("/uddannelse/".length));
+    const slug = safeDecodeSegment(cleanPath.slice("/uddannelse/".length));
+    if (slug === null) return markdownResponse("# Ugyldig sti\n\nStien kunne ikke afkodes.\n", 400);
     const md = renderProgramMarkdown(slug);
     if (!md) return markdownResponse(`# Ikke fundet\n\nUddannelsen \`${slug}\` findes ikke.\n`, 404);
     return markdownResponse(md);

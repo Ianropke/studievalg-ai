@@ -9,6 +9,35 @@ export const runtime = "nodejs";
 
 const execFilePromise = util.promisify(execFile);
 const REMOTE_ENGINE_TIMEOUT_MS = 9000;
+const RATE_LIMIT_WINDOW_MS = 60_000;
+const RATE_LIMIT_MAX_REQUESTS = 15;
+const pipelineRateLog = new Map<string, number[]>();
+
+function getClientIp(request: Request): string {
+  const vercelIp = request.headers.get("x-vercel-forwarded-for")?.split(",")[0]?.trim();
+  if (vercelIp) return vercelIp;
+  const realIp = request.headers.get("x-real-ip")?.trim();
+  if (realIp) return realIp;
+  const forwarded = request.headers.get("x-forwarded-for")?.split(",")[0]?.trim();
+  return forwarded || "local";
+}
+
+function checkPipelineRateLimit(ip: string, nowMs = Date.now()): { allowed: boolean; retryAfterSeconds: number } {
+  const cutoff = nowMs - RATE_LIMIT_WINDOW_MS;
+  for (const [key, timestamps] of pipelineRateLog.entries()) {
+    const active = timestamps.filter((ts) => ts > cutoff);
+    if (active.length === 0) pipelineRateLog.delete(key);
+    else pipelineRateLog.set(key, active);
+  }
+  const recent = pipelineRateLog.get(ip) ?? [];
+  if (recent.length >= RATE_LIMIT_MAX_REQUESTS) {
+    const oldest = recent[0] ?? nowMs;
+    return { allowed: false, retryAfterSeconds: Math.max(1, Math.ceil((oldest + RATE_LIMIT_WINDOW_MS - nowMs) / 1000)) };
+  }
+  recent.push(nowMs);
+  pipelineRateLog.set(ip, recent);
+  return { allowed: true, retryAfterSeconds: 0 };
+}
 
 const PipelineInputSchema = z.object({
   query: z.string().min(1, "Søgefeltet må ikke være tomt").max(300, "Søgeterm kan ikke overstige 300 tegn"),
@@ -130,6 +159,18 @@ async function runLocalEngine(input: z.infer<typeof PipelineInputSchema>): Promi
 }
 
 export async function POST(request: Request) {
+  const rate = checkPipelineRateLimit(getClientIp(request));
+  if (!rate.allowed) {
+    return NextResponse.json(
+      {
+        status: "rate_limited",
+        error_code: "RATE_LIMITED",
+        message: `For mange forespørgsler. Prøv igen om ${rate.retryAfterSeconds} sekunder.`
+      },
+      { status: 429, headers: { "Retry-After": String(rate.retryAfterSeconds) } }
+    );
+  }
+
   try {
     const rawBody = await request.json().catch(() => null);
 
