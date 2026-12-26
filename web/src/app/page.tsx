@@ -16,6 +16,7 @@ import { admission2026Institution, admission2026Label, admission2026Threshold, g
 import { admissionGroup, compareResults, formatDanishNumber, marginLabel, parseGpaInput, type ResultSort } from "@/lib/resultSorting";
 import { getBrowserStorageAdapter, readSavedPrograms, removeProgram, saveProgram } from "@/lib/savedPrograms";
 import { browsePrograms, BROWSE_COVERAGE } from "@/lib/browseCatalog";
+import { getNextAdmissionsDeadline } from "@/lib/admissionsTimeline";
 
 // Synonymer for søgning & udvidet erhvervssprog
 const SYNONYM_MAP: Record<string, string[]> = {
@@ -426,17 +427,7 @@ export default function Dashboard() {
     return sorted;
   }, [deferredSearchQuery, deferredSelectedUniversity, gpa, includeAiModels, activePrograms, sort]);
 
-  const websiteJsonLd = {
-    "@context": "https://schema.org",
-    "@type": "WebSite",
-    "name": "Uddannelsesindsigt",
-    "url": "https://uddannelsesindsigt.com",
-    "potentialAction": {
-      "@type": "SearchAction",
-      "target": "https://uddannelsesindsigt.com/?q={search_term_string}",
-      "query-input": "required name=search_term_string"
-    }
-  };
+  const nextDeadline = useMemo(() => getNextAdmissionsDeadline(), []);
 
   const groupLabels = {
     at_or_above: "På eller over kvotienten i 2026",
@@ -468,7 +459,6 @@ export default function Dashboard() {
 
   return (
     <div className="min-h-screen bg-[#F7F8FA] text-[#12172B] antialiased">
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(websiteJsonLd) }} />
       <Header />
       <main id="main-content" tabIndex={-1} className={`max-w-6xl mx-auto px-6 py-8 sm:py-10 space-y-10 ${selectedForComparison.length > 0 ? "pb-32" : ""}`}>
         {/* Stitch Scandinavian Editorial Hero + Quick-Start Search Card */}
@@ -494,6 +484,23 @@ export default function Dashboard() {
             <p className="text-base leading-relaxed text-[#4A5268] max-w-lg">
               Find nye muligheder, sammenlign dine favoritter, og udforsk officielle adgangs- og løntal fra KOT 2026 og UFM Uddannelseszoom — helt uden konto.
             </p>
+
+            <div className="flex flex-wrap items-center gap-2 pt-1">
+              <Link
+                href="/retning"
+                className="inline-flex min-h-10 items-center gap-1.5 rounded-full bg-[#12172B] px-4 text-xs font-bold text-white transition hover:bg-[#1E293B] focus:outline-none focus:ring-2 focus:ring-[#2563EB] focus:ring-offset-2"
+              >
+                <span>Find din retning (30 sek.)</span>
+                <span aria-hidden="true">→</span>
+              </Link>
+              <Link
+                href="/frister"
+                className="inline-flex min-h-10 items-center gap-1.5 rounded-full border border-[#D8DBE4] bg-white px-3.5 text-xs font-semibold text-[#12172B] transition hover:border-[#2563EB]/50 hover:text-[#1D4ED8] focus:outline-none focus:ring-2 focus:ring-[#2563EB]"
+              >
+                <span className="w-1.5 h-1.5 rounded-full bg-[#2563EB]" aria-hidden="true"></span>
+                <span>{nextDeadline.milestone.shortTitle}: {nextDeadline.milestone.dateLabel}</span>
+              </Link>
+            </div>
 
             <div className="flex flex-wrap items-center gap-x-5 gap-y-2 text-xs text-[#4A5268] pt-1">
               <span className="inline-flex items-center gap-1.5 font-medium">
@@ -688,9 +695,14 @@ export default function Dashboard() {
                 Udforsk officielle mønstre fra KOT 2026 og UFM Uddannelseszoom (juni 2026).
               </p>
             </div>
-            <Link href="/guides#lists-heading" className="text-xs font-bold text-[#1D4ED8] hover:underline">
-              Se alle toplister →
-            </Link>
+            <div className="flex items-center gap-4">
+              <Link href="/analyse#loen-vs-snit" className="text-xs font-bold text-[#0B7A57] hover:underline">
+                Løn vs. snit-kort →
+              </Link>
+              <Link href="/guides#lists-heading" className="text-xs font-bold text-[#1D4ED8] hover:underline">
+                Se alle toplister →
+              </Link>
+            </div>
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
             {[

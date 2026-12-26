@@ -9,6 +9,8 @@ import {
 } from "@/lib/aiResearch";
 import { DATA_STATUS } from "@/lib/dataStatus";
 import { BROWSE_COVERAGE } from "@/lib/browseCoverage";
+import { PayVsGpaChart } from "@/components/PayVsGpaChart";
+import { getCompactActivePrograms } from "@/lib/chartData";
 
 const statusStyles: Record<ResearchStatus, string> = {
   OBSERVERET: "border-[#0F9D6E]/25 bg-[#E3F6EE] text-[#0B7A57]",
@@ -40,6 +42,8 @@ const decisionQuestions = [
 ];
 
 export default function AIInsightsPage() {
+  const compactPrograms = getCompactActivePrograms();
+
   return (
     <div className="min-h-screen bg-[#F7F8FA] text-[#12172B] antialiased">
       <Header />
@@ -96,6 +100,8 @@ export default function AIInsightsPage() {
             </Link>
           </div>
         </section>
+
+        <PayVsGpaChart records={compactPrograms} />
 
         <section aria-labelledby="latest-research-heading" className="space-y-5">
           <div className="max-w-3xl">

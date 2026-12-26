@@ -418,6 +418,28 @@ export default async function UddannelsePage({ params }: { params: Promise<{ slu
                           10 år efter: {formatDkk(outcomePay10)}
                         </span>
                       )}
+                      {outcomePay !== null && outcomePay10 !== null && outcomePay10 > 0 && (
+                        <div className="pt-2 space-y-1" aria-label={`Lønudvikling fra ${formatDkk(outcomePay)} til ${formatDkk(outcomePay10)}`}>
+                          <div className="flex items-center gap-1.5 text-[10px] text-[#545D71]">
+                            <span className="w-8 shrink-0">År 1</span>
+                            <div className="h-1.5 flex-1 rounded-full bg-[#E7E9EF] overflow-hidden">
+                              <div
+                                className="h-full rounded-full bg-[#2563EB]/75"
+                                style={{ width: `${Math.min(100, Math.round((outcomePay / Math.max(outcomePay, outcomePay10)) * 100))}%` }}
+                              />
+                            </div>
+                          </div>
+                          <div className="flex items-center gap-1.5 text-[10px] text-[#0B7A57]">
+                            <span className="w-8 shrink-0 font-semibold">År 10</span>
+                            <div className="h-1.5 flex-1 rounded-full bg-[#E7E9EF] overflow-hidden">
+                              <div
+                                className="h-full rounded-full bg-[#0F9D6E]"
+                                style={{ width: `${Math.min(100, Math.round((outcomePay10 / Math.max(outcomePay, outcomePay10)) * 100))}%` }}
+                              />
+                            </div>
+                          </div>
+                        </div>
+                      )}
                       {(outcomePayPeriod || outcomePayN) && (
                         <span className="text-[10px] text-[#545D71] block">
                           {[outcomePayPeriod, outcomePayN ? `n=${outcomePayN}` : null].filter(Boolean).join(" · ")}

@@ -7,6 +7,7 @@ const secondaryHosts = [
   "www.uddannelsesindsigt.com",
   "uddannelsesindsigt.dk",
   "www.uddannelsesindsigt.dk",
+  "studievalg-ai.vercel.app",
 ];
 
 const isDev = process.env.NODE_ENV !== "production";

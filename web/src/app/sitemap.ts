@@ -64,6 +64,18 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       priority: 0.9,
     },
     {
+      url: `${baseUrl}/retning`,
+      lastModified: MODEL_LAST_MODIFIED,
+      changeFrequency: "monthly" as const,
+      priority: 0.85,
+    },
+    {
+      url: `${baseUrl}/frister`,
+      lastModified: DATA_LAST_MODIFIED,
+      changeFrequency: "weekly" as const,
+      priority: 0.85,
+    },
+    {
       url: `${baseUrl}/analyse`,
       lastModified: MODEL_LAST_MODIFIED,
       changeFrequency: "weekly" as const,

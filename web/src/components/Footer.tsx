@@ -125,6 +125,8 @@ export function Footer() {
           <div className="space-y-3">
             <h3 className="font-bold text-[#12172B] uppercase tracking-wider text-[11px]">Mere om Uddannelsesindsigt</h3>
             <nav aria-label="Supplerende navigation" className="flex flex-wrap gap-x-6 gap-y-2 text-[#545D71]">
+              <Link href="/retning" className="rounded hover:text-[#12172B] transition focus:outline-none focus:ring-2 focus:ring-[#2563EB] focus:ring-offset-2">Find din retning</Link>
+              <Link href="/frister" className="rounded hover:text-[#12172B] transition focus:outline-none focus:ring-2 focus:ring-[#2563EB] focus:ring-offset-2">Frister (Kvote 1 &amp; 2)</Link>
               <Link href="/analyse" className="rounded hover:text-[#12172B] transition focus:outline-none focus:ring-2 focus:ring-[#2563EB] focus:ring-offset-2">AI-analyse</Link>
               <Link href="/evidens" className="rounded hover:text-[#12172B] transition focus:outline-none focus:ring-2 focus:ring-[#2563EB] focus:ring-offset-2">Kilder og metode</Link>
               <Link href="/om-os" className="rounded hover:text-[#12172B] transition focus:outline-none focus:ring-2 focus:ring-[#2563EB] focus:ring-offset-2">Om Uddannelsesindsigt</Link>
